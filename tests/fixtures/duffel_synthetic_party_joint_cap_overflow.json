@@ -1,0 +1,190 @@
+{
+  "_fixture_note": {
+    "kind": "synthetic, hand-designed (Batch P) — no real ids, no real fares",
+    "shape": "three adults on a two-stop return (6 segments), nobody has a checked bag: 18 passenger x segment cells need purchased coverage",
+    "services": "one per passenger per direction at 40 (six, 240 together) PLUS ase_span_AB_out: one service naming passengers A and B on the outbound at 70",
+    "expected": "the spanning service couples the travellers -> one joint problem of 18 cells, above the 16-cell cap -> None, never a truncated number. Without ase_span_AB_out the problem decomposes into three 6-cell covers and prices at 240.00 (the test removes it to show the cap applies to the joint problem only)"
+  },
+  "data": {
+    "id": "off_synth_overflow",
+    "total_amount": "600.00",
+    "total_currency": "EUR",
+    "expires_at": "2026-12-01T12:00:00.000000Z",
+    "owner": {"iata_code": "ZZ", "name": "Example Air"},
+    "passengers": [{"id": "pas_synth_A", "type": "adult", "age": null}, {"id": "pas_synth_B", "type": "adult", "age": null}, {"id": "pas_synth_C", "type": "adult", "age": null}],
+    "slices": [
+      {
+        "id": "sli_out",
+        "duration": "PT9H",
+        "origin": {"iata_code": "AMS"},
+        "destination": {"iata_code": "ARN"},
+        "segments": [
+          {
+            "id": "seg_o1",
+            "origin": {"iata_code": "AMS"},
+            "destination": {"iata_code": "FRA"},
+            "departing_at": "2026-12-08T07:00:00",
+            "arriving_at": "2026-12-08T08:10:00",
+            "marketing_carrier": {"iata_code": "ZZ", "name": "Example Air"},
+            "operating_carrier": {"iata_code": "ZZ", "name": "Example Air"},
+            "passengers": [
+              {"passenger_id": "pas_synth_A", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]},
+              {"passenger_id": "pas_synth_B", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]},
+              {"passenger_id": "pas_synth_C", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]}
+            ]
+          },
+          {
+            "id": "seg_o2",
+            "origin": {"iata_code": "FRA"},
+            "destination": {"iata_code": "CPH"},
+            "departing_at": "2026-12-08T10:00:00",
+            "arriving_at": "2026-12-08T11:30:00",
+            "marketing_carrier": {"iata_code": "ZZ", "name": "Example Air"},
+            "operating_carrier": {"iata_code": "ZZ", "name": "Example Air"},
+            "passengers": [
+              {"passenger_id": "pas_synth_A", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]},
+              {"passenger_id": "pas_synth_B", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]},
+              {"passenger_id": "pas_synth_C", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]}
+            ]
+          },
+          {
+            "id": "seg_o3",
+            "origin": {"iata_code": "CPH"},
+            "destination": {"iata_code": "ARN"},
+            "departing_at": "2026-12-08T14:50:00",
+            "arriving_at": "2026-12-08T16:00:00",
+            "marketing_carrier": {"iata_code": "ZZ", "name": "Example Air"},
+            "operating_carrier": {"iata_code": "ZZ", "name": "Example Air"},
+            "passengers": [
+              {"passenger_id": "pas_synth_A", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]},
+              {"passenger_id": "pas_synth_B", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]},
+              {"passenger_id": "pas_synth_C", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]}
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sli_back",
+        "duration": "PT9H30M",
+        "origin": {"iata_code": "ARN"},
+        "destination": {"iata_code": "AMS"},
+        "segments": [
+          {
+            "id": "seg_b1",
+            "origin": {"iata_code": "ARN"},
+            "destination": {"iata_code": "CPH"},
+            "departing_at": "2026-12-15T07:00:00",
+            "arriving_at": "2026-12-15T08:10:00",
+            "marketing_carrier": {"iata_code": "ZZ", "name": "Example Air"},
+            "operating_carrier": {"iata_code": "ZZ", "name": "Example Air"},
+            "passengers": [
+              {"passenger_id": "pas_synth_A", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]},
+              {"passenger_id": "pas_synth_B", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]},
+              {"passenger_id": "pas_synth_C", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]}
+            ]
+          },
+          {
+            "id": "seg_b2",
+            "origin": {"iata_code": "CPH"},
+            "destination": {"iata_code": "FRA"},
+            "departing_at": "2026-12-15T10:00:00",
+            "arriving_at": "2026-12-15T11:30:00",
+            "marketing_carrier": {"iata_code": "ZZ", "name": "Example Air"},
+            "operating_carrier": {"iata_code": "ZZ", "name": "Example Air"},
+            "passengers": [
+              {"passenger_id": "pas_synth_A", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]},
+              {"passenger_id": "pas_synth_B", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]},
+              {"passenger_id": "pas_synth_C", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]}
+            ]
+          },
+          {
+            "id": "seg_b3",
+            "origin": {"iata_code": "FRA"},
+            "destination": {"iata_code": "AMS"},
+            "departing_at": "2026-12-15T15:20:00",
+            "arriving_at": "2026-12-15T16:30:00",
+            "marketing_carrier": {"iata_code": "ZZ", "name": "Example Air"},
+            "operating_carrier": {"iata_code": "ZZ", "name": "Example Air"},
+            "passengers": [
+              {"passenger_id": "pas_synth_A", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]},
+              {"passenger_id": "pas_synth_B", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]},
+              {"passenger_id": "pas_synth_C", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]}
+            ]
+          }
+        ]
+      }
+    ],
+    "available_services": [
+      {
+        "id": "ase_span_AB_out",
+        "type": "baggage",
+        "total_amount": "70.00",
+        "total_currency": "EUR",
+        "maximum_quantity": 1,
+        "metadata": {"type": "checked", "maximum_weight_kg": 23},
+        "passenger_ids": ["pas_synth_A", "pas_synth_B"],
+        "segment_ids": ["seg_o1", "seg_o2", "seg_o3"]
+      },
+      {
+        "id": "ase_A_out",
+        "type": "baggage",
+        "total_amount": "40.00",
+        "total_currency": "EUR",
+        "maximum_quantity": 1,
+        "metadata": {"type": "checked", "maximum_weight_kg": 23},
+        "passenger_ids": ["pas_synth_A"],
+        "segment_ids": ["seg_o1", "seg_o2", "seg_o3"]
+      },
+      {
+        "id": "ase_A_back",
+        "type": "baggage",
+        "total_amount": "40.00",
+        "total_currency": "EUR",
+        "maximum_quantity": 1,
+        "metadata": {"type": "checked", "maximum_weight_kg": 23},
+        "passenger_ids": ["pas_synth_A"],
+        "segment_ids": ["seg_b1", "seg_b2", "seg_b3"]
+      },
+      {
+        "id": "ase_B_out",
+        "type": "baggage",
+        "total_amount": "40.00",
+        "total_currency": "EUR",
+        "maximum_quantity": 1,
+        "metadata": {"type": "checked", "maximum_weight_kg": 23},
+        "passenger_ids": ["pas_synth_B"],
+        "segment_ids": ["seg_o1", "seg_o2", "seg_o3"]
+      },
+      {
+        "id": "ase_B_back",
+        "type": "baggage",
+        "total_amount": "40.00",
+        "total_currency": "EUR",
+        "maximum_quantity": 1,
+        "metadata": {"type": "checked", "maximum_weight_kg": 23},
+        "passenger_ids": ["pas_synth_B"],
+        "segment_ids": ["seg_b1", "seg_b2", "seg_b3"]
+      },
+      {
+        "id": "ase_C_out",
+        "type": "baggage",
+        "total_amount": "40.00",
+        "total_currency": "EUR",
+        "maximum_quantity": 1,
+        "metadata": {"type": "checked", "maximum_weight_kg": 23},
+        "passenger_ids": ["pas_synth_C"],
+        "segment_ids": ["seg_o1", "seg_o2", "seg_o3"]
+      },
+      {
+        "id": "ase_C_back",
+        "type": "baggage",
+        "total_amount": "40.00",
+        "total_currency": "EUR",
+        "maximum_quantity": 1,
+        "metadata": {"type": "checked", "maximum_weight_kg": 23},
+        "passenger_ids": ["pas_synth_C"],
+        "segment_ids": ["seg_b1", "seg_b2", "seg_b3"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "_fixture_note": {
+    "kind": "synthetic, hand-designed (Batch P) — no real ids, no real fares",
+    "shape": "two adults, direct return; passenger A has a checked bag included on both segments, passenger B on neither",
+    "services": "one per passenger per direction: A out 30, A back 30, B out 30, B back 35",
+    "expected": "bag_included False (B has none); party surcharge 65.00 = B's two services only — A's are not bought, so not 125.00 and not 2 x anything"
+  },
+  "data": {
+    "id": "off_synth_unequal",
+    "total_amount": "300.00",
+    "total_currency": "EUR",
+    "expires_at": "2026-12-01T12:00:00.000000Z",
+    "owner": {"iata_code": "ZZ", "name": "Example Air"},
+    "passengers": [{"id": "pas_synth_A", "type": "adult", "age": null}, {"id": "pas_synth_B", "type": "adult", "age": null}],
+    "slices": [
+      {
+        "id": "sli_out",
+        "duration": "PT2H5M",
+        "origin": {"iata_code": "AMS"},
+        "destination": {"iata_code": "ARN"},
+        "segments": [
+          {
+            "id": "seg_out",
+            "origin": {"iata_code": "AMS"},
+            "destination": {"iata_code": "ARN"},
+            "departing_at": "2026-12-08T09:00:00",
+            "arriving_at": "2026-12-08T11:05:00",
+            "marketing_carrier": {"iata_code": "ZZ", "name": "Example Air"},
+            "operating_carrier": {"iata_code": "ZZ", "name": "Example Air"},
+            "passengers": [
+              {"passenger_id": "pas_synth_A", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 1}, {"type": "carry_on", "quantity": 1}]},
+              {"passenger_id": "pas_synth_B", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]}
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sli_back",
+        "duration": "PT2H10M",
+        "origin": {"iata_code": "ARN"},
+        "destination": {"iata_code": "AMS"},
+        "segments": [
+          {
+            "id": "seg_back",
+            "origin": {"iata_code": "ARN"},
+            "destination": {"iata_code": "AMS"},
+            "departing_at": "2026-12-15T17:00:00",
+            "arriving_at": "2026-12-15T19:10:00",
+            "marketing_carrier": {"iata_code": "ZZ", "name": "Example Air"},
+            "operating_carrier": {"iata_code": "ZZ", "name": "Example Air"},
+            "passengers": [
+              {"passenger_id": "pas_synth_A", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 1}, {"type": "carry_on", "quantity": 1}]},
+              {"passenger_id": "pas_synth_B", "cabin_class": "economy", "baggages": [{"type": "checked", "quantity": 0}, {"type": "carry_on", "quantity": 1}]}
+            ]
+          }
+        ]
+      }
+    ],
+    "available_services": [
+      {
+        "id": "ase_A_out",
+        "type": "baggage",
+        "total_amount": "30.00",
+        "total_currency": "EUR",
+        "maximum_quantity": 1,
+        "metadata": {"type": "checked", "maximum_weight_kg": 23},
+        "passenger_ids": ["pas_synth_A"],
+        "segment_ids": ["seg_out"]
+      },
+      {
+        "id": "ase_A_back",
+        "type": "baggage",
+        "total_amount": "30.00",
+        "total_currency": "EUR",
+        "maximum_quantity": 1,
+        "metadata": {"type": "checked", "maximum_weight_kg": 23},
+        "passenger_ids": ["pas_synth_A"],
+        "segment_ids": ["seg_back"]
+      },
+      {
+        "id": "ase_B_out",
+        "type": "baggage",
+        "total_amount": "30.00",
+        "total_currency": "EUR",
+        "maximum_quantity": 1,
+        "metadata": {"type": "checked", "maximum_weight_kg": 23},
+        "passenger_ids": ["pas_synth_B"],
+        "segment_ids": ["seg_out"]
+      },
+      {
+        "id": "ase_B_back",
+        "type": "baggage",
+        "total_amount": "35.00",
+        "total_currency": "EUR",
+        "maximum_quantity": 1,
+        "metadata": {"type": "checked", "maximum_weight_kg": 23},
+        "passenger_ids": ["pas_synth_B"],
+        "segment_ids": ["seg_back"]
+      }
+    ]
+  }
+}

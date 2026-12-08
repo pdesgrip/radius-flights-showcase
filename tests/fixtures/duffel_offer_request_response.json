@@ -1,0 +1,348 @@
+{
+ "_fixture_note": {
+  "kind": "synthetic - authored from scratch for the public repository",
+  "provenance": "No supplier response was copied. Fictional carrier ZZ (Example Air); every id, time and price is invented. Field names follow Duffel's public API documentation (https://duffel.com/docs/api): the fields app/flights/duffel.py reads.",
+  "shape": "POST /air/offer_requests?return_offers=true for one adult, AMS-ARN one way: four offers and no available_services (the offer-request response never carries them)",
+  "expected": {
+   "off_0000ExampleAirStandard1": "EUR, a checked bag included -> bag fee 0.0",
+   "off_0000ExampleAirSterling2": "priced in GBP -> not mapped (counted as unsupported)",
+   "off_0000ExampleAirLight0003": "EUR 98.33, carry-on only -> bag unknown until the single-offer GET",
+   "off_0000ExampleAirBasic0004": "EUR, no baggage entries at all -> bag unknown"
+  }
+ },
+ "data": {
+  "id": "orq_0000ExampleAirRequest01",
+  "live_mode": false,
+  "cabin_class": "economy",
+  "passengers": [
+   {
+    "id": "pas_0000ExampleAirAdult0001",
+    "type": "adult"
+   }
+  ],
+  "slices": [
+   {
+    "origin": {
+     "iata_code": "AMS",
+     "name": "Amsterdam Airport Schiphol",
+     "city_name": "Amsterdam"
+    },
+    "destination": {
+     "iata_code": "ARN",
+     "name": "Stockholm Arlanda Airport",
+     "city_name": "Stockholm"
+    },
+    "departure_date": "2026-10-20"
+   }
+  ],
+  "offers": [
+   {
+    "id": "off_0000ExampleAirStandard1",
+    "live_mode": false,
+    "total_amount": "142.86",
+    "total_currency": "EUR",
+    "base_amount": "88.57",
+    "base_currency": "EUR",
+    "tax_amount": "54.29",
+    "tax_currency": "EUR",
+    "expires_at": "2026-11-03T09:45:00.000000Z",
+    "owner": {
+     "iata_code": "ZZ",
+     "name": "Example Air"
+    },
+    "passengers": [
+     {
+      "id": "pas_0000ExampleAirAdult0001",
+      "type": "adult"
+     }
+    ],
+    "slices": [
+     {
+      "id": "sli_0000ExampleAirStdOut001",
+      "origin": {
+       "iata_code": "AMS",
+       "name": "Amsterdam Airport Schiphol",
+       "city_name": "Amsterdam"
+      },
+      "destination": {
+       "iata_code": "ARN",
+       "name": "Stockholm Arlanda Airport",
+       "city_name": "Stockholm"
+      },
+      "duration": "PT2H5M",
+      "segments": [
+       {
+        "id": "seg_0000ExampleAirStdOut001",
+        "origin": {
+         "iata_code": "AMS",
+         "name": "Amsterdam Airport Schiphol",
+         "city_name": "Amsterdam"
+        },
+        "destination": {
+         "iata_code": "ARN",
+         "name": "Stockholm Arlanda Airport",
+         "city_name": "Stockholm"
+        },
+        "departing_at": "2026-10-20T12:40:00",
+        "arriving_at": "2026-10-20T14:45:00",
+        "duration": "PT2H5M",
+        "marketing_carrier": {
+         "iata_code": "ZZ",
+         "name": "Example Air"
+        },
+        "operating_carrier": {
+         "iata_code": "ZZ",
+         "name": "Example Air"
+        },
+        "marketing_carrier_flight_number": "0735",
+        "passengers": [
+         {
+          "passenger_id": "pas_0000ExampleAirAdult0001",
+          "cabin_class": "economy",
+          "baggages": [
+           {
+            "type": "carry_on",
+            "quantity": 1
+           },
+           {
+            "type": "checked",
+            "quantity": 1
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "off_0000ExampleAirSterling2",
+    "live_mode": false,
+    "total_amount": "87.40",
+    "total_currency": "GBP",
+    "base_amount": "54.19",
+    "base_currency": "GBP",
+    "tax_amount": "33.21",
+    "tax_currency": "GBP",
+    "expires_at": "2026-11-03T09:45:00.000000Z",
+    "owner": {
+     "iata_code": "ZZ",
+     "name": "Example Air"
+    },
+    "passengers": [
+     {
+      "id": "pas_0000ExampleAirAdult0001",
+      "type": "adult"
+     }
+    ],
+    "slices": [
+     {
+      "id": "sli_0000ExampleAirGbpOut001",
+      "origin": {
+       "iata_code": "AMS",
+       "name": "Amsterdam Airport Schiphol",
+       "city_name": "Amsterdam"
+      },
+      "destination": {
+       "iata_code": "ARN",
+       "name": "Stockholm Arlanda Airport",
+       "city_name": "Stockholm"
+      },
+      "duration": "PT2H5M",
+      "segments": [
+       {
+        "id": "seg_0000ExampleAirGbpOut001",
+        "origin": {
+         "iata_code": "AMS",
+         "name": "Amsterdam Airport Schiphol",
+         "city_name": "Amsterdam"
+        },
+        "destination": {
+         "iata_code": "ARN",
+         "name": "Stockholm Arlanda Airport",
+         "city_name": "Stockholm"
+        },
+        "departing_at": "2026-10-20T16:05:00",
+        "arriving_at": "2026-10-20T18:10:00",
+        "duration": "PT2H5M",
+        "marketing_carrier": {
+         "iata_code": "ZZ",
+         "name": "Example Air"
+        },
+        "operating_carrier": {
+         "iata_code": "ZZ",
+         "name": "Example Air"
+        },
+        "marketing_carrier_flight_number": "0739",
+        "passengers": [
+         {
+          "passenger_id": "pas_0000ExampleAirAdult0001",
+          "cabin_class": "economy",
+          "baggages": [
+           {
+            "type": "carry_on",
+            "quantity": 1
+           },
+           {
+            "type": "checked",
+            "quantity": 1
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "off_0000ExampleAirLight0003",
+    "live_mode": false,
+    "total_amount": "98.33",
+    "total_currency": "EUR",
+    "base_amount": "60.96",
+    "base_currency": "EUR",
+    "tax_amount": "37.37",
+    "tax_currency": "EUR",
+    "expires_at": "2026-11-03T09:45:00.000000Z",
+    "owner": {
+     "iata_code": "ZZ",
+     "name": "Example Air"
+    },
+    "passengers": [
+     {
+      "id": "pas_0000ExampleAirAdult0001",
+      "type": "adult"
+     }
+    ],
+    "slices": [
+     {
+      "id": "sli_0000ExampleAirLightOut1",
+      "origin": {
+       "iata_code": "AMS",
+       "name": "Amsterdam Airport Schiphol",
+       "city_name": "Amsterdam"
+      },
+      "destination": {
+       "iata_code": "ARN",
+       "name": "Stockholm Arlanda Airport",
+       "city_name": "Stockholm"
+      },
+      "duration": "PT2H5M",
+      "segments": [
+       {
+        "id": "seg_0000ExampleAirLightOut1",
+        "origin": {
+         "iata_code": "AMS",
+         "name": "Amsterdam Airport Schiphol",
+         "city_name": "Amsterdam"
+        },
+        "destination": {
+         "iata_code": "ARN",
+         "name": "Stockholm Arlanda Airport",
+         "city_name": "Stockholm"
+        },
+        "departing_at": "2026-10-20T07:10:00",
+        "arriving_at": "2026-10-20T09:15:00",
+        "duration": "PT2H5M",
+        "marketing_carrier": {
+         "iata_code": "ZZ",
+         "name": "Example Air"
+        },
+        "operating_carrier": {
+         "iata_code": "ZZ",
+         "name": "Example Air"
+        },
+        "marketing_carrier_flight_number": "0731",
+        "passengers": [
+         {
+          "passenger_id": "pas_0000ExampleAirAdult0001",
+          "cabin_class": "economy",
+          "baggages": [
+           {
+            "type": "carry_on",
+            "quantity": 1
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "off_0000ExampleAirBasic0004",
+    "live_mode": false,
+    "total_amount": "71.19",
+    "total_currency": "EUR",
+    "base_amount": "44.14",
+    "base_currency": "EUR",
+    "tax_amount": "27.05",
+    "tax_currency": "EUR",
+    "expires_at": "2026-11-03T09:45:00.000000Z",
+    "owner": {
+     "iata_code": "ZZ",
+     "name": "Example Air"
+    },
+    "passengers": [
+     {
+      "id": "pas_0000ExampleAirAdult0001",
+      "type": "adult"
+     }
+    ],
+    "slices": [
+     {
+      "id": "sli_0000ExampleAirBasicOut1",
+      "origin": {
+       "iata_code": "AMS",
+       "name": "Amsterdam Airport Schiphol",
+       "city_name": "Amsterdam"
+      },
+      "destination": {
+       "iata_code": "ARN",
+       "name": "Stockholm Arlanda Airport",
+       "city_name": "Stockholm"
+      },
+      "duration": "PT2H5M",
+      "segments": [
+       {
+        "id": "seg_0000ExampleAirBasicOut1",
+        "origin": {
+         "iata_code": "AMS",
+         "name": "Amsterdam Airport Schiphol",
+         "city_name": "Amsterdam"
+        },
+        "destination": {
+         "iata_code": "ARN",
+         "name": "Stockholm Arlanda Airport",
+         "city_name": "Stockholm"
+        },
+        "departing_at": "2026-10-20T20:30:00",
+        "arriving_at": "2026-10-20T22:35:00",
+        "duration": "PT2H5M",
+        "marketing_carrier": {
+         "iata_code": "ZZ",
+         "name": "Example Air"
+        },
+        "operating_carrier": {
+         "iata_code": "ZZ",
+         "name": "Example Air"
+        },
+        "marketing_carrier_flight_number": "0743",
+        "passengers": [
+         {
+          "passenger_id": "pas_0000ExampleAirAdult0001",
+          "cabin_class": "economy",
+          "baggages": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

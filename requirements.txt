@@ -1,0 +1,11 @@
+# PRODUCTION dependencies only — what Render installs (`pip install -r
+# requirements.txt`). Direct dependencies pinned exactly; their transitive
+# closure pinned in constraints.txt. Test tooling lives in
+# requirements-dev.txt and is never installed on the server.
+-c constraints.txt
+fastapi==0.162.0
+uvicorn[standard]==0.54.0
+httpx==0.28.1
+certifi==2026.10.23   # >= 2026.10.19: eMudhra CA compromise (Render advisory, 2026-10-23): httpx trusts certifi's bundle, not the system store
+pydantic==2.14.1
+python-dotenv==1.2.4

@@ -1,0 +1,173 @@
+{
+ "_fixture_note": {
+  "kind": "synthetic - authored from scratch for the public repository",
+  "provenance": "No supplier response was copied. Fictional carrier ZZ (Example Air); every id, time and price is invented. Field names follow Duffel's public API documentation (https://duffel.com/docs/api): the fields app/flights/duffel.py reads.",
+  "shape": "one adult, AMS-ARN and back, one direct segment each way, carry-on only; one checked-bag service per segment",
+  "expected": "ticket 171.42; a bag both ways is two services, 29.50 + 35.25 = 64.75"
+ },
+ "data": {
+  "id": "off_0000ExampleAirReturn0005",
+  "live_mode": false,
+  "total_amount": "171.42",
+  "total_currency": "EUR",
+  "base_amount": "106.28",
+  "base_currency": "EUR",
+  "tax_amount": "65.14",
+  "tax_currency": "EUR",
+  "expires_at": "2026-11-03T09:45:00.000000Z",
+  "owner": {
+   "iata_code": "ZZ",
+   "name": "Example Air"
+  },
+  "passengers": [
+   {
+    "id": "pas_0000ExampleAirAdult0001",
+    "type": "adult"
+   }
+  ],
+  "slices": [
+   {
+    "id": "sli_0000ExampleAirReturnOut",
+    "origin": {
+     "iata_code": "AMS",
+     "name": "Amsterdam Airport Schiphol",
+     "city_name": "Amsterdam"
+    },
+    "destination": {
+     "iata_code": "ARN",
+     "name": "Stockholm Arlanda Airport",
+     "city_name": "Stockholm"
+    },
+    "duration": "PT2H5M",
+    "segments": [
+     {
+      "id": "seg_0000ExampleAirReturnOut",
+      "origin": {
+       "iata_code": "AMS",
+       "name": "Amsterdam Airport Schiphol",
+       "city_name": "Amsterdam"
+      },
+      "destination": {
+       "iata_code": "ARN",
+       "name": "Stockholm Arlanda Airport",
+       "city_name": "Stockholm"
+      },
+      "departing_at": "2026-10-20T09:25:00",
+      "arriving_at": "2026-10-20T11:30:00",
+      "duration": "PT2H5M",
+      "marketing_carrier": {
+       "iata_code": "ZZ",
+       "name": "Example Air"
+      },
+      "operating_carrier": {
+       "iata_code": "ZZ",
+       "name": "Example Air"
+      },
+      "marketing_carrier_flight_number": "0733",
+      "passengers": [
+       {
+        "passenger_id": "pas_0000ExampleAirAdult0001",
+        "cabin_class": "economy",
+        "baggages": [
+         {
+          "type": "carry_on",
+          "quantity": 1
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sli_0000ExampleAirReturnBck",
+    "origin": {
+     "iata_code": "ARN",
+     "name": "Stockholm Arlanda Airport",
+     "city_name": "Stockholm"
+    },
+    "destination": {
+     "iata_code": "AMS",
+     "name": "Amsterdam Airport Schiphol",
+     "city_name": "Amsterdam"
+    },
+    "duration": "PT2H10M",
+    "segments": [
+     {
+      "id": "seg_0000ExampleAirReturnBck",
+      "origin": {
+       "iata_code": "ARN",
+       "name": "Stockholm Arlanda Airport",
+       "city_name": "Stockholm"
+      },
+      "destination": {
+       "iata_code": "AMS",
+       "name": "Amsterdam Airport Schiphol",
+       "city_name": "Amsterdam"
+      },
+      "departing_at": "2026-10-24T18:15:00",
+      "arriving_at": "2026-10-24T20:25:00",
+      "duration": "PT2H10M",
+      "marketing_carrier": {
+       "iata_code": "ZZ",
+       "name": "Example Air"
+      },
+      "operating_carrier": {
+       "iata_code": "ZZ",
+       "name": "Example Air"
+      },
+      "marketing_carrier_flight_number": "0738",
+      "passengers": [
+       {
+        "passenger_id": "pas_0000ExampleAirAdult0001",
+        "cabin_class": "economy",
+        "baggages": [
+         {
+          "type": "carry_on",
+          "quantity": 1
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "available_services": [
+   {
+    "id": "ase_0000ExampleAirBagOut001",
+    "type": "baggage",
+    "total_amount": "29.50",
+    "total_currency": "EUR",
+    "maximum_quantity": 1,
+    "metadata": {
+     "type": "checked",
+     "maximum_weight_kg": 23
+    },
+    "passenger_ids": [
+     "pas_0000ExampleAirAdult0001"
+    ],
+    "segment_ids": [
+     "seg_0000ExampleAirReturnOut"
+    ]
+   },
+   {
+    "id": "ase_0000ExampleAirBagBack02",
+    "type": "baggage",
+    "total_amount": "35.25",
+    "total_currency": "EUR",
+    "maximum_quantity": 1,
+    "metadata": {
+     "type": "checked",
+     "maximum_weight_kg": 23
+    },
+    "passenger_ids": [
+     "pas_0000ExampleAirAdult0001"
+    ],
+    "segment_ids": [
+     "seg_0000ExampleAirReturnBck"
+    ]
+   }
+  ]
+ }
+}

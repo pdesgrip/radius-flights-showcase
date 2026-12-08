@@ -1,0 +1,16 @@
+[
+  {"iata": "AMS", "name": "Amsterdam Schiphol", "city": "Amsterdam", "country": "NL", "lat": 52.3105, "lon": 4.7683, "buffer_minutes": 150, "parking_eur_day": 11.0},
+  {"iata": "RTM", "name": "Rotterdam The Hague", "city": "Rotterdam", "country": "NL", "lat": 51.9569, "lon": 4.4372, "buffer_minutes": 105, "parking_eur_day": 9.5},
+  {"iata": "EIN", "name": "Eindhoven", "city": "Eindhoven", "country": "NL", "lat": 51.4500, "lon": 5.3745, "buffer_minutes": 120, "parking_eur_day": 8.5},
+  {"iata": "GRQ", "name": "Groningen Eelde", "city": "Groningen", "country": "NL", "lat": 53.1197, "lon": 6.5794, "buffer_minutes": 90, "parking_eur_day": 6.0},
+  {"iata": "DUS", "name": "Düsseldorf", "city": "Düsseldorf", "country": "DE", "lat": 51.2895, "lon": 6.7668, "buffer_minutes": 135, "parking_eur_day": 12.0},
+  {"iata": "FMO", "name": "Münster/Osnabrück", "city": "Münster", "country": "DE", "lat": 52.1346, "lon": 7.6848, "buffer_minutes": 90, "parking_eur_day": 6.5},
+  {"iata": "DTM", "name": "Dortmund", "city": "Dortmund", "country": "DE", "lat": 51.5183, "lon": 7.6122, "buffer_minutes": 100, "parking_eur_day": 7.0},
+  {"iata": "CGN", "name": "Cologne/Bonn", "city": "Cologne", "country": "DE", "lat": 50.8659, "lon": 7.1427, "buffer_minutes": 120, "parking_eur_day": 9.0},
+  {"iata": "NRN", "name": "Weeze (Niederrhein)", "city": "Weeze", "country": "DE", "lat": 51.6024, "lon": 6.1417, "buffer_minutes": 90, "parking_eur_day": 5.0},
+  {"iata": "HAJ", "name": "Hannover", "city": "Hannover", "country": "DE", "lat": 52.4611, "lon": 9.6851, "buffer_minutes": 105, "parking_eur_day": 8.0},
+  {"iata": "BRE", "name": "Bremen", "city": "Bremen", "country": "DE", "lat": 53.0475, "lon": 8.7867, "buffer_minutes": 95, "parking_eur_day": 7.5},
+  {"iata": "HAM", "name": "Hamburg", "city": "Hamburg", "country": "DE", "lat": 53.6304, "lon": 9.9882, "buffer_minutes": 130, "parking_eur_day": 11.5},
+  {"iata": "BRU", "name": "Brussels", "city": "Brussels", "country": "BE", "lat": 50.9010, "lon": 4.4856, "buffer_minutes": 140, "parking_eur_day": 13.0},
+  {"iata": "CRL", "name": "Brussels South Charleroi", "city": "Charleroi", "country": "BE", "lat": 50.4592, "lon": 4.4538, "buffer_minutes": 105, "parking_eur_day": 6.0}
+]

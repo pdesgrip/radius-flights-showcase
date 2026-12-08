@@ -1,0 +1,11 @@
+# Local development and CI: the production set plus the test tooling.
+#   pip install -r requirements-dev.txt
+#   playwright install chromium          # once per machine (the UI suite's browser)
+# Pinned like production. playwright is pinned to the release whose Chromium
+# build (1194) the cloud test container preinstalls — bump both together.
+-r requirements.txt
+pytest==9.1.1
+pytest-asyncio==1.4.1
+playwright==1.56.0
+pytest-playwright==0.10.0
+pip-audit==2.10.1

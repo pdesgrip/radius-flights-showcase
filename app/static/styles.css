@@ -1,0 +1,432 @@
+/* Radius — design tokens
+   paper:   #F2F4F3   cool light ground
+   ink:     #15231F   deep green-black, departures-board ink
+   board:   #1D2B26   board surface (dark rows)
+   radar:   #1F8A5F   range/identity green
+   signal:  #E8650D   one accent, reserved for the winning flight
+   mist:    #DDE3E0   hairlines and quiet fills
+*/
+
+* { box-sizing: border-box; margin: 0; }
+
+/* The hidden attribute must always win — display rules on classes (e.g.
+   .field { display:flex }) silently override its default display:none.
+   Caught by the Playwright suite before it ever shipped. */
+[hidden] { display: none !important; }
+
+:root {
+  --paper: #F2F4F3;
+  --ink: #15231F;
+  --ink-60: #5A6862;
+  --board: #1D2B26;
+  --board-text: #D9E4DE;
+  --radar: #1F8A5F;
+  --radar-soft: #E2F0E9;
+  --signal: #E8650D;
+  --mist: #DDE3E0;
+  --card: #FFFFFF;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --sans: "Archivo", system-ui, sans-serif;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  padding: 0 16px 64px;
+}
+
+main { max-width: 960px; margin: 0 auto; }
+
+.masthead { max-width: 960px; margin: 0 auto; padding: 28px 0 20px; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.wordmark { font-family: var(--mono); font-weight: 500; font-size: 20px; letter-spacing: 0.35em; display: flex; align-items: center; gap: 10px; }
+.ring { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--radar); position: relative; }
+.ring::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--radar); }
+.tagline { color: var(--ink-60); font-size: 14px; }
+
+/* ---- console ---- */
+.console { background: var(--card); border: 1px solid var(--mist); border-radius: 10px; padding: 20px; margin-bottom: 28px; }
+.console-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+/* min-width: 0 kills the classic grid blowout: a grid child's default
+   min-width is its content size, so iOS date inputs (wide intrinsic width)
+   pushed the Return field past the card edge on phones. Caught by Paul on
+   his iPhone. */
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field-label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-60); font-weight: 500; }
+/* Console labels reserve TWO lines and sit at the bottom of them. The date
+   fields carry the chosen day in their label ("DEPARTURE · FRI 30 OCT"), and
+   the console grid is a uniform auto-fit repeat whose columns bottom out at
+   150px at the low end of every breakpoint — a label a few pixels wider has
+   to wrap somewhere, and when only ONE label in a row wraps, that row's
+   inputs fall out of line (the D1 lesson). Per-column sizing (a max-content
+   track for the date fields) can't be expressed in an auto-fit repeat, and a
+   max-content column holding the From field would explode the grid the
+   moment the geo note shows. So every console label reserves the second
+   line: the row stays aligned whether or not a label wraps, and nothing
+   ever spills into a neighbour. Flex, wrapping: the name and the date are
+   two items, so a wrap happens between them — name above, date below —
+   with the lines packed at the bottom, above the input. */
+.field > .field-label { display: flex; flex-wrap: wrap; align-items: flex-end; align-content: flex-end; column-gap: 0.35em; min-height: 3.1em; }
+/* The date part is data, not a heading: tighter tracking, never split mid-date. */
+.label-date { letter-spacing: 0.04em; white-space: nowrap; }
+/* The To field holds a full airport name ("Stockholm · Stockholm Arlanda
+   (ARN)") — one 150px column clipped it. From 700px up, where the auto-fit
+   grid has three columns or more, it spans two; on phones it is one column
+   like every other field (the mobile rules at the END of this file still
+   apply, this is a desktop enhancement). */
+@media (min-width: 700px) {
+  .dest-field { grid-column: span 2; }
+}
+/* Travellers: − number + and Apply need more than one 150px column, so the
+   field takes a whole row — and two columns from 700px up, like the To
+   field. (1 / -1, not "span 2": on the narrowest phones the grid has ONE
+   column, and a span would invent a second one and pour out of the card.) */
+.travellers-field { grid-column: 1 / -1; }
+@media (min-width: 700px) {
+  .travellers-field { grid-column: span 2; }
+}
+.stepper { display: flex; align-items: stretch; gap: 6px; }
+.step-btn {
+  flex: 0 0 auto; min-width: 38px;
+  font: 500 18px var(--mono); line-height: 1; color: var(--radar);
+  background: var(--paper); border: 1px solid var(--mist); border-radius: 6px; cursor: pointer;
+}
+.step-btn:hover:not(:disabled) { border-color: var(--radar); }
+.step-value {
+  flex: 0 1 auto; min-width: 5.6em; white-space: nowrap;
+  display: inline-flex; align-items: baseline; justify-content: center; gap: 0.35em;
+  font: 500 14px var(--sans); color: var(--ink);
+  background: var(--paper); border: 1px solid var(--mist); border-radius: 6px; padding: 9px 10px;
+}
+.step-value output { font-family: var(--mono); }
+/* Apply is the one filled button in the console while a change of
+   travellers is waiting to be searched; disabled (nothing to apply) it
+   recedes to an outline. */
+.step-apply {
+  flex: 0 0 auto; margin-left: 4px; padding: 0 14px;
+  font: 500 13px var(--sans); color: #FFFFFF;
+  background: var(--radar); border: 1px solid var(--radar); border-radius: 6px; cursor: pointer;
+}
+.step-btn:disabled { color: var(--ink-60); opacity: 0.45; cursor: default; }
+.step-apply:disabled { color: var(--ink-60); background: transparent; border-color: var(--mist); cursor: default; }
+input, select {
+  font: 500 14px var(--sans); color: var(--ink);
+  background: var(--paper); border: 1px solid var(--mist); border-radius: 6px;
+  padding: 9px 10px; width: 100%; min-width: 0;
+}
+/* The To field held raw IATA codes once (mono, uppercase, tracked-out).
+   It holds full airport names now — style it like its sibling inputs. */
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--radar); outline-offset: 1px; }
+
+.range-instrument { border-top: 1px dashed var(--mist); padding-top: 14px; margin-bottom: 14px; }
+.range-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.range-readout { font-family: var(--mono); font-size: 22px; font-weight: 500; color: var(--radar); letter-spacing: 0.1em; }
+input[type="range"] { appearance: none; -webkit-appearance: none; height: 26px; background: transparent; border: none; padding: 0; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--radar) var(--fill, 60%), var(--mist) var(--fill, 60%)); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--card); border: 3px solid var(--radar); margin-top: -7px; }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--mist); }
+input[type="range"]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--radar); }
+input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--card); border: 3px solid var(--radar); }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font: 500 13px var(--sans); color: var(--ink-60);
+  background: var(--paper); border: 1px solid var(--mist); border-radius: 999px;
+  padding: 7px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.chip[aria-pressed="true"] { background: var(--radar-soft); border-color: var(--radar); color: var(--radar); }
+.chip-select { cursor: default; }
+.chip-select select { width: auto; border: none; background: transparent; padding: 0; font: inherit; font-weight: 600; color: inherit; }
+.weights-toggle {
+  margin-left: auto;
+  display: inline-flex; align-items: center; gap: 6px;
+  font: 500 13px var(--sans); color: var(--ink);
+  background: var(--card); border: 1px solid var(--mist); border-radius: 999px;
+  padding: 7px 14px; cursor: pointer;
+  box-shadow: 0 1px 2px rgba(21,35,31,0.05);
+}
+.weights-toggle:hover { border-color: var(--radar); color: var(--radar); }
+.weights-toggle .wt-icon { font-size: 14px; color: var(--radar); transform: rotate(90deg); }
+.weights-toggle .wt-chev { font-size: 10px; transition: transform 0.15s; }
+.weights-toggle.open { background: var(--radar-soft); border-color: var(--radar); color: var(--radar); }
+.weights-toggle.open .wt-chev { transform: rotate(180deg); }
+
+.weights { border-top: 1px dashed var(--mist); margin-top: 14px; padding-top: 14px; }
+.w-row { display: grid; grid-template-columns: 110px 1fr 34px; gap: 12px; align-items: center; margin-bottom: 6px; font-size: 13px; color: var(--ink-60); }
+.w-row output { font-family: var(--mono); text-align: right; color: var(--ink); }
+.w-note { font-size: 12px; color: var(--ink-60); margin-top: 8px; }
+
+/* ---- airport board ---- */
+.board-title { font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: var(--ink-60); margin: 0 0 10px; }
+/* The airport board's title is a disclosure button (see initBoardToggle):
+   the heading's look, a chevron that turns when collapsed. */
+.board-toggle { display: inline-flex; align-items: center; gap: 8px; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; }
+.board-toggle:hover { color: var(--radar); }
+.board-count { color: var(--ink-60); }
+.board-chev { font-size: 11px; transition: transform 0.15s; }
+.board-toggle[aria-expanded="false"] .board-chev { transform: rotate(-90deg); }
+/* Collapsed: the rows go, the range-limit strip and the coverage note stay. */
+.board.collapsed > .board-row { display: none; }
+.board { background: var(--board); border-radius: 10px; overflow: hidden; margin-bottom: 28px; }
+.board-row {
+  display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center;
+  padding: 10px 16px; color: var(--board-text);
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  font-size: 14px;
+}
+.board-row:last-child { border-bottom: none; }
+.board-iata { font-family: var(--mono); font-weight: 500; font-size: 16px; letter-spacing: 0.2em; }
+.board-name { opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-drive { font-family: var(--mono); font-size: 13px; color: #8FD4B4; }
+.board-row.out { opacity: 0.32; }
+.board-row.out .board-drive { color: var(--board-text); }
+.board-limit {
+  padding: 4px 16px; font: 500 11px var(--mono); letter-spacing: 0.2em; text-transform: uppercase;
+  color: #8FD4B4; border-top: 1px dashed rgba(143,212,180,0.5); border-bottom: 1px dashed rgba(143,212,180,0.5);
+  background: rgba(31,138,95,0.12);
+}
+
+/* ---- results ---- */
+.results-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.hidden-note { font-size: 13px; color: var(--ink-60); }
+.hidden-note button { background: none; border: none; color: var(--radar); font: inherit; font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline; }
+
+.results { display: flex; flex-direction: column; gap: 10px; }
+.result {
+  background: var(--card); border: 1px solid var(--mist); border-radius: 10px; padding: 16px 18px;
+}
+.result.best { border: 2px solid var(--signal); }
+.best-tag {
+  display: inline-block; font: 500 11px var(--mono); letter-spacing: 0.2em;
+  color: var(--signal); border: 1px solid var(--signal); border-radius: 4px;
+  padding: 2px 8px; margin-bottom: 10px;
+}
+/* #1 with its bag price unknown: the tag says so and explains on tap; the
+   dashed border reads as "not final" before the words do. */
+.best-tag.provisional { border-style: dashed; cursor: pointer; }
+.r-top { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.r-airline { font-weight: 600; font-size: 16px; }
+.r-route { font-size: 13px; color: var(--ink-60); margin-top: 2px; }
+.r-route .mono { font-family: var(--mono); }
+/* The headline: the all-in total is the card's big number, the score sits
+   beside it, smaller. margin-left:auto keeps the block on the right when
+   .r-top wraps on a phone (airline and route above, headline below). */
+.r-headline { display: flex; align-items: flex-end; gap: 14px; margin-left: auto; text-align: right; }
+.r-total { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.r-total-num { font-family: var(--mono); font-size: 24px; font-weight: 500; line-height: 1.1; }
+.r-total-label { font: 500 10px var(--mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-60); }
+/* "known cost": the bag is unpriced, so the total may still grow — the
+   same dashed, tap-to-explain treatment as BEST OVERALL · PROVISIONAL. */
+.r-total-label.provisional { border: 1px dashed var(--ink-60); border-radius: 4px; padding: 1px 6px; cursor: pointer; }
+.r-score { text-align: right; padding-bottom: 2px; }
+/* The party line (two or more adults only): who the big number is for and
+   the average per person — always labelled, never a headline. It is the
+   third child of .r-top, on a row of its own right under the headline
+   (.r-top's 16px row gap is for the airline block; -11px tucks this line
+   under the number it explains). Its three parts never split inside. */
+.r-party { flex: 0 0 100%; margin-top: -11px; text-align: right; font-size: 12px; color: var(--ink-60); }
+.r-party .nb { white-space: nowrap; }
+.r-score .num { font-family: var(--mono); font-size: 15px; font-weight: 500; }
+.r-score .of { font-size: 11px; color: var(--ink-60); }
+
+.why-line {
+  margin-top: 8px; padding: 6px 10px; font-size: 12.5px; color: var(--ink-60);
+  background: var(--paper); border-left: 2px solid var(--signal); border-radius: 0 6px 6px 0;
+}
+
+.r-times { display: flex; align-items: center; gap: 12px; margin: 12px 0; font-family: var(--mono); }
+.r-times .t { font-size: 17px; font-weight: 500; }
+.r-times .code { font-size: 11px; color: var(--ink-60); letter-spacing: 0.15em; }
+.r-line { flex: 1; text-align: center; font-size: 12px; color: var(--ink-60); border-bottom: 1px solid var(--mist); padding-bottom: 4px; position: relative; }
+.r-line::after { content: ""; position: absolute; right: -1px; bottom: -3.5px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-60); }
+
+.r-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 12px 0; }
+.r-bar label { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-60); margin-bottom: 3px; font-family: var(--mono); }
+.r-bar .track { height: 4px; border-radius: 2px; background: var(--paper); overflow: hidden; }
+.r-bar .fill { height: 100%; background: var(--radar); border-radius: 2px; }
+
+.r-cost { border-top: 1px dashed var(--mist); padding-top: 10px; font-size: 14px; color: var(--ink-60); font-family: var(--mono); }
+.r-cost strong { color: var(--ink); font-weight: 500; }
+
+.empty { padding: 36px; text-align: center; color: var(--ink-60); background: var(--card); border: 1px dashed var(--mist); border-radius: 10px; }
+
+/* ---- the pending state (see search() in app.js) ----
+   A search can wait in the quota queue, then run provider calls and bag
+   enrichment, before anything comes back. Meanwhile the page must say so:
+   a NEW query (destination, dates, location, radius) replaces the cards
+   with a .empty.pending placeholder; a re-ranking of the SAME query
+   (filters, weights, bag) keeps the cards but dims them — never ambiguous,
+   never clickable. The dimming targets the children, not #results itself,
+   so the "Still searching" line above them stays legible. */
+.results.updating > .result, .results.updating > .empty { opacity: 0.45; pointer-events: none; }
+.still-note { font-size: 13px; color: var(--ink-60); }
+.pending .still-note { margin-top: 10px; }
+.empty.fail { color: #A33B2A; border-style: solid; }   /* same red as .fail-note */
+.empty.fail button { background: none; border: none; color: var(--radar); font: inherit; font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline; }
+/* Visually hidden, still read by screen readers (the #searchStatus live region). */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* Demo mode (shown only when the server says so): the banner sits between
+   the masthead and the console, in the amber of every other caveat — it is
+   one, about everything on the page. The footer repeats it. "Try Amsterdam"
+   is a pill on its own row under the location field: the field's grid
+   column is too narrow to hold it beside the input. */
+.demo-banner { max-width: 960px; margin: 0 auto 16px; padding: 10px 14px; border: 1px solid #E5D3A1; border-radius: 8px; background: #FBF4DF; color: #6B5214; font-size: 13px; }
+.demo-footer { color: #8A6A1F; }
+.demo-try { margin-top: 2px; }
+.try-btn { font: 500 12px var(--sans); border: 1px solid var(--radar); border-radius: 999px; padding: 5px 13px; background: var(--radar-soft); color: var(--radar); cursor: pointer; }
+.try-btn:hover { background: var(--card); }
+
+.colophon { max-width: 960px; margin: 40px auto 0; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 400 12px var(--mono); color: var(--ink-60); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .result { transition: border-color 0.2s; }
+}
+@media (max-width: 560px) {
+  .r-bars { grid-template-columns: 1fr 1fr; }
+  .weights-toggle { margin-left: 0; }
+}
+
+.fail-note { color: #A33B2A; }
+.est-note { color: #8A6A1F; }   /* amber: a caveat, not a failure */
+.quota-note { color: #8A6A1F; } /* same: the provider's minute is spent, nothing went wrong */
+.geo-note { font-size: 12px; color: #8A6A1F; margin-top: 2px; }   /* same amber family */
+
+.src-tag { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-60); border: 1px solid var(--mist); border-radius: 4px; padding: 1px 5px; }
+/* The hand-off under the cost line: one link, and the note that says what
+   it opens and what to compare (the server writes both). The note is a
+   block under the link, in the card's quiet text; it wraps inside the card
+   like any paragraph. */
+.r-handoff { margin-top: 10px; font-size: 13px; color: var(--ink-60); }
+/* overflow-wrap: the label can be a supplier's hostname ("Open on <host>"),
+   which has no spaces and may be wider than a phone card — it folds inside
+   the card instead of pushing it sideways. */
+.handoff-link { color: var(--radar); font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
+.handoff-link:hover { text-decoration: underline; }
+.handoff-note { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }
+
+.loc-field { position: relative; }
+.loc-row { display: flex; gap: 6px; position: relative; }   /* relative: the From field's suggestions hang from the row */
+/* "Remembered on this device · Forget", under the location field: quiet,
+   one line. Forget is a text button — it erases, so it is never a tap
+   target that reaches beyond its own box. */
+.remember-note { font-size: 12px; color: var(--ink-60); margin-top: 2px; }
+.forget-btn { font: inherit; font-weight: 500; color: var(--radar); background: none; border: none; padding: 0; text-decoration: underline; cursor: pointer; }
+/* The board before any search: one line saying what to do. Not a
+   .board-row, so collapsing the board does not hide it. */
+.board-prompt { padding: 16px 18px; font-size: 13px; color: var(--board-text); opacity: 0.85; }
+.loc-row input { flex: 1; }
+#geoBtn { font-size: 16px; line-height: 1; padding: 0 12px; border: 1px solid var(--mist); border-radius: 6px; background: var(--paper); color: var(--radar); cursor: pointer; }
+#geoBtn:hover { border-color: var(--radar); }
+.loc-suggest { position: absolute; top: 100%; left: 0; right: 0; z-index: 10; background: var(--card); border: 1px solid var(--mist); border-radius: 8px; margin-top: 4px; box-shadow: 0 6px 16px rgba(21,35,31,0.08); overflow: hidden; }
+.loc-suggest button { display: block; width: 100%; text-align: left; padding: 9px 12px; border: none; background: none; font: 500 13px var(--sans); color: var(--ink); cursor: pointer; }
+.loc-suggest button:hover, .loc-suggest button.active { background: var(--radar-soft); }
+.coverage-note { padding: 14px 16px; font-size: 13px; color: var(--ink-60); background: var(--radar-soft); border-radius: 8px; margin-bottom: 10px; }
+
+.presets { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+.preset-btn { font: 500 12px var(--sans); border: 1px solid var(--mist); border-radius: 999px; padding: 5px 13px; background: var(--paper); color: var(--ink-60); cursor: pointer; }
+.preset-btn:hover { border-color: var(--radar); }
+.preset-btn.on { background: var(--radar-soft); border-color: var(--radar); color: var(--radar); }
+
+.info-dot { font: inherit; font-size: 12px; color: var(--radar); cursor: pointer; margin-right: 2px; background: none; border: none; padding: 0; }
+/* white-space: nowrap — a plain inline span breaks at its space, so on a
+   narrow phone "★" ended one line and "4.0" began the next (U4). Unbreakable,
+   the badge moves to the next line whole or not at all. It stays inline (not
+   inline-block): an inline-block's box is the whole line box, which would
+   drop the dotted underline 2-3px below the text; inline keeps it right
+   under the glyphs, and the touch ::after hit area works on it as in U3. */
+.comfort-badge { cursor: pointer; border-bottom: 1px dotted var(--mist); white-space: nowrap; }
+.bag-unknown { cursor: pointer; border-bottom: 1px dotted var(--mist); color: var(--ink); white-space: nowrap; }
+.bag-incl { opacity: 0.9; }   /* "(bag included)": a note on the ticket, not a cost — no dotted tap affordance */
+
+/* The shared tap/click tooltip (see initTooltips in app.js). */
+.tooltip {
+  position: absolute; z-index: 30;
+  background: var(--ink); color: #EDF3F0;
+  font-size: 12.5px; line-height: 1.5;
+  padding: 10px 12px; border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(21,35,31,0.25);
+}
+
+/* Second console row: presentation controls (bag pricing, ranking) — these
+   change how results are priced/ordered, not which results exist. Keeping
+   them off the filter row makes the dealbreakers-vs-display split visible. */
+.controls-row { display: flex; align-items: stretch; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+/* stretch (not center) so the three pills share one height even when a long
+   label wraps — Paul's iPhone showed a tall bag pill towering over Ranking. */
+.controls-row .chip, .controls-row .weights-toggle { justify-content: center; text-align: center; }
+
+.leg-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em; color: var(--radar); min-width: 34px; }
+.leg-date { color: var(--ink-60); letter-spacing: 0.05em; }
+.r-times + .r-times { margin-top: 2px; }
+
+/* ---- mobile pass ----------------------------------------------------------
+   These live at the END of the file on purpose: they override base rules
+   above (e.g. .presets display) and same-specificity CSS resolves by source
+   order. Moving them earlier silently disables them — ask the presets grid
+   how we know. */
+
+@media (max-width: 560px) {
+  /* Fill the controls row evenly instead of leaving a ragged right edge. */
+  .controls-row .chip, .controls-row .weights-toggle { flex: 1 1 auto; }
+  /* Presets as a tidy 2x2 instead of a ragged 3+1 wrap. */
+  .presets { display: grid; grid-template-columns: 1fr 1fr; }
+  .preset-btn { text-align: center; }
+}
+
+/* Touch devices (phones/tablets, any width). */
+@media (pointer: coarse) {
+  /* 16px stops iOS Safari's auto-zoom on input focus; below 16 it zooms. */
+  input, select { font-size: 16px; }
+  /* 44px minimum tap targets (Apple HIG; Android wants 48). */
+  .chip, .weights-toggle, .preset-btn { min-height: 44px; }
+  .field input, .field select, .loc-row input, #geoBtn { min-height: 44px; }
+  .chip-select select { min-height: 0; padding: 8px 2px; }  /* bigger hit area inside the chip, no pill inflation */
+  .loc-suggest button { padding: 13px 14px; }
+  #geoBtn { min-width: 44px; }
+  /* Grow the tooltip triggers' hit areas without shifting the layout. */
+  .info-dot { padding: 12px; margin: -12px -10px -12px -12px; }
+  /* The hand-off link is a 44px tap target in its OWN box (a row of its
+     own, text centred in it) rather than an invisible ::after reaching
+     beyond the text: an area stretching upwards would lie over the cost
+     line right above it, where "bag ?" has its own tap target. Positioned,
+     so inside its own box it also sits above that badge's hit area.
+     max-width keeps the row inside the card so a long label wraps in it
+     (the row then grows past 44px; it never shrinks below). */
+  .handoff-link { position: relative; display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; }
+  .handoff-note { margin-top: 0; }
+  /* The three BORDERED tap targets — the comfort badge and bag ? carry a
+     dotted underline, the known-cost badge a dashed box — can't use that
+     padding + negative-margin trick: it carried the underline 10px below
+     the text and the dashed border 7px into the price (caught in review).
+     A transparent pseudo-element grows the hit area to 45px+ instead: box,
+     border and layout stay exactly as on a desktop. */
+  .comfort-badge, .bag-unknown, .r-total-label.provisional { position: relative; }
+  .comfort-badge::after, .bag-unknown::after { content: ""; position: absolute; inset: -15px -6px; }
+  .r-total-label.provisional::after { content: ""; position: absolute; inset: -15px -8px; }
+  .board-toggle { min-height: 44px; }
+  /* Forget: 44px in its OWN box, on the note's own row — no hit area
+     spilling onto the location field above or the next field below. */
+  .remember-note { display: flex; align-items: center; flex-wrap: wrap; column-gap: 0.4em; margin-top: 0; }
+  .forget-btn { min-height: 44px; min-width: 44px; padding: 0 4px; }
+  .try-btn { min-height: 44px; }
+  .step-btn, .step-apply, .step-value { min-height: 44px; }
+  .step-btn { min-width: 44px; }
+  .step-value { align-items: center; }
+  /* iOS Safari date inputs are native controls with an INTRINSIC width that
+     ignores width:100% in narrow columns — the Return field poured out of
+     the card on Paul's iPhone (post-deploy smoke test). appearance:none
+     makes them ordinary fields that obey the grid; tapping still opens the
+     native picker. */
+  input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+  }
+  input[type="range"] { height: 44px; }
+  input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -10px; }
+  input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; }
+}

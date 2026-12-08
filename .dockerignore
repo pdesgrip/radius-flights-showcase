@@ -1,0 +1,25 @@
+# The image copies only requirements.txt, constraints.txt, app/ and data/
+# (see Dockerfile). This file keeps everything else out of the build context
+# as well — above all any .env, which must never reach an image layer.
+.git
+.github
+.gitignore
+.gitattributes
+
+.env
+.env.*
+
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+
+tests
+tests_ui
+docs
+scripts
+
+*.md
+Dockerfile
+.dockerignore

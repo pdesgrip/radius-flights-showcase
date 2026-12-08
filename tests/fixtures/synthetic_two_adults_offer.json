@@ -1,0 +1,329 @@
+{
+ "_fixture_note": {
+  "kind": "synthetic - authored from scratch for the public repository",
+  "provenance": "No supplier response was copied. Fictional carrier ZZ (Example Air); every id, time and price is invented. Field names follow Duffel's public API documentation (https://duffel.com/docs/api): the fields app/flights/duffel.py reads.",
+  "shape": "two adults, AMS-ARN via CPH and back (four segments), nobody has a checked bag; four checked-bag services at 40.00, each naming ONE passenger and ONE direction, maximum_quantity 1",
+  "expected": "ticket 427.74 for the party; each traveller needs two directional services -> bag surcharge 160.00 (a passenger-blind cover would say 80.00). The two figures mirror a real two-adult capture that is not redistributed; nothing else here comes from it."
+ },
+ "data": {
+  "id": "off_0000ExampleAirParty0006",
+  "live_mode": false,
+  "total_amount": "427.74",
+  "total_currency": "EUR",
+  "base_amount": "251.90",
+  "base_currency": "EUR",
+  "tax_amount": "175.84",
+  "tax_currency": "EUR",
+  "expires_at": "2026-11-03T09:45:00.000000Z",
+  "owner": {
+   "iata_code": "ZZ",
+   "name": "Example Air"
+  },
+  "passengers": [
+   {
+    "id": "pas_0000ExampleAirPartyOne1",
+    "type": "adult"
+   },
+   {
+    "id": "pas_0000ExampleAirPartyTwo2",
+    "type": "adult"
+   }
+  ],
+  "slices": [
+   {
+    "id": "sli_0000ExampleAirPartyOut",
+    "origin": {
+     "iata_code": "AMS",
+     "name": "Amsterdam Airport Schiphol",
+     "city_name": "Amsterdam"
+    },
+    "destination": {
+     "iata_code": "ARN",
+     "name": "Stockholm Arlanda Airport",
+     "city_name": "Stockholm"
+    },
+    "duration": "PT3H25M",
+    "segments": [
+     {
+      "id": "seg_0000ExampleAirPartyOut1",
+      "origin": {
+       "iata_code": "AMS",
+       "name": "Amsterdam Airport Schiphol",
+       "city_name": "Amsterdam"
+      },
+      "destination": {
+       "iata_code": "CPH",
+       "name": "Copenhagen Airport",
+       "city_name": "Copenhagen"
+      },
+      "departing_at": "2026-12-08T06:40:00",
+      "arriving_at": "2026-12-08T08:00:00",
+      "duration": "PT1H20M",
+      "marketing_carrier": {
+       "iata_code": "ZZ",
+       "name": "Example Air"
+      },
+      "operating_carrier": {
+       "iata_code": "ZZ",
+       "name": "Example Air"
+      },
+      "marketing_carrier_flight_number": "0412",
+      "passengers": [
+       {
+        "passenger_id": "pas_0000ExampleAirPartyOne1",
+        "cabin_class": "economy",
+        "baggages": [
+         {
+          "type": "carry_on",
+          "quantity": 1
+         }
+        ]
+       },
+       {
+        "passenger_id": "pas_0000ExampleAirPartyTwo2",
+        "cabin_class": "economy",
+        "baggages": [
+         {
+          "type": "carry_on",
+          "quantity": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "seg_0000ExampleAirPartyOut2",
+      "origin": {
+       "iata_code": "CPH",
+       "name": "Copenhagen Airport",
+       "city_name": "Copenhagen"
+      },
+      "destination": {
+       "iata_code": "ARN",
+       "name": "Stockholm Arlanda Airport",
+       "city_name": "Stockholm"
+      },
+      "departing_at": "2026-12-08T08:55:00",
+      "arriving_at": "2026-12-08T10:05:00",
+      "duration": "PT1H10M",
+      "marketing_carrier": {
+       "iata_code": "ZZ",
+       "name": "Example Air"
+      },
+      "operating_carrier": {
+       "iata_code": "ZZ",
+       "name": "Example Air"
+      },
+      "marketing_carrier_flight_number": "0618",
+      "passengers": [
+       {
+        "passenger_id": "pas_0000ExampleAirPartyOne1",
+        "cabin_class": "economy",
+        "baggages": [
+         {
+          "type": "carry_on",
+          "quantity": 1
+         }
+        ]
+       },
+       {
+        "passenger_id": "pas_0000ExampleAirPartyTwo2",
+        "cabin_class": "economy",
+        "baggages": [
+         {
+          "type": "carry_on",
+          "quantity": 1
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sli_0000ExampleAirPartyBck",
+    "origin": {
+     "iata_code": "ARN",
+     "name": "Stockholm Arlanda Airport",
+     "city_name": "Stockholm"
+    },
+    "destination": {
+     "iata_code": "AMS",
+     "name": "Amsterdam Airport Schiphol",
+     "city_name": "Amsterdam"
+    },
+    "duration": "PT3H30M",
+    "segments": [
+     {
+      "id": "seg_0000ExampleAirPartyBck1",
+      "origin": {
+       "iata_code": "ARN",
+       "name": "Stockholm Arlanda Airport",
+       "city_name": "Stockholm"
+      },
+      "destination": {
+       "iata_code": "CPH",
+       "name": "Copenhagen Airport",
+       "city_name": "Copenhagen"
+      },
+      "departing_at": "2026-12-15T17:20:00",
+      "arriving_at": "2026-12-15T18:30:00",
+      "duration": "PT1H10M",
+      "marketing_carrier": {
+       "iata_code": "ZZ",
+       "name": "Example Air"
+      },
+      "operating_carrier": {
+       "iata_code": "ZZ",
+       "name": "Example Air"
+      },
+      "marketing_carrier_flight_number": "0619",
+      "passengers": [
+       {
+        "passenger_id": "pas_0000ExampleAirPartyOne1",
+        "cabin_class": "economy",
+        "baggages": [
+         {
+          "type": "carry_on",
+          "quantity": 1
+         }
+        ]
+       },
+       {
+        "passenger_id": "pas_0000ExampleAirPartyTwo2",
+        "cabin_class": "economy",
+        "baggages": [
+         {
+          "type": "carry_on",
+          "quantity": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "seg_0000ExampleAirPartyBck2",
+      "origin": {
+       "iata_code": "CPH",
+       "name": "Copenhagen Airport",
+       "city_name": "Copenhagen"
+      },
+      "destination": {
+       "iata_code": "AMS",
+       "name": "Amsterdam Airport Schiphol",
+       "city_name": "Amsterdam"
+      },
+      "departing_at": "2026-12-15T19:25:00",
+      "arriving_at": "2026-12-15T20:50:00",
+      "duration": "PT1H25M",
+      "marketing_carrier": {
+       "iata_code": "ZZ",
+       "name": "Example Air"
+      },
+      "operating_carrier": {
+       "iata_code": "ZZ",
+       "name": "Example Air"
+      },
+      "marketing_carrier_flight_number": "0413",
+      "passengers": [
+       {
+        "passenger_id": "pas_0000ExampleAirPartyOne1",
+        "cabin_class": "economy",
+        "baggages": [
+         {
+          "type": "carry_on",
+          "quantity": 1
+         }
+        ]
+       },
+       {
+        "passenger_id": "pas_0000ExampleAirPartyTwo2",
+        "cabin_class": "economy",
+        "baggages": [
+         {
+          "type": "carry_on",
+          "quantity": 1
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "available_services": [
+   {
+    "id": "ase_0000ExampleAirPartyBg01",
+    "type": "baggage",
+    "total_amount": "40.00",
+    "total_currency": "EUR",
+    "maximum_quantity": 1,
+    "metadata": {
+     "type": "checked",
+     "maximum_weight_kg": 23
+    },
+    "passenger_ids": [
+     "pas_0000ExampleAirPartyOne1"
+    ],
+    "segment_ids": [
+     "seg_0000ExampleAirPartyOut1",
+     "seg_0000ExampleAirPartyOut2"
+    ]
+   },
+   {
+    "id": "ase_0000ExampleAirPartyBg02",
+    "type": "baggage",
+    "total_amount": "40.00",
+    "total_currency": "EUR",
+    "maximum_quantity": 1,
+    "metadata": {
+     "type": "checked",
+     "maximum_weight_kg": 23
+    },
+    "passenger_ids": [
+     "pas_0000ExampleAirPartyOne1"
+    ],
+    "segment_ids": [
+     "seg_0000ExampleAirPartyBck1",
+     "seg_0000ExampleAirPartyBck2"
+    ]
+   },
+   {
+    "id": "ase_0000ExampleAirPartyBg03",
+    "type": "baggage",
+    "total_amount": "40.00",
+    "total_currency": "EUR",
+    "maximum_quantity": 1,
+    "metadata": {
+     "type": "checked",
+     "maximum_weight_kg": 23
+    },
+    "passenger_ids": [
+     "pas_0000ExampleAirPartyTwo2"
+    ],
+    "segment_ids": [
+     "seg_0000ExampleAirPartyOut1",
+     "seg_0000ExampleAirPartyOut2"
+    ]
+   },
+   {
+    "id": "ase_0000ExampleAirPartyBg04",
+    "type": "baggage",
+    "total_amount": "40.00",
+    "total_currency": "EUR",
+    "maximum_quantity": 1,
+    "metadata": {
+     "type": "checked",
+     "maximum_weight_kg": 23
+    },
+    "passenger_ids": [
+     "pas_0000ExampleAirPartyTwo2"
+    ],
+    "segment_ids": [
+     "seg_0000ExampleAirPartyBck1",
+     "seg_0000ExampleAirPartyBck2"
+    ]
+   }
+  ]
+ }
+}

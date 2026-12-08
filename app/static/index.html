@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radius — every airport you can reach, one comparison</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=33">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wordmark"><span class="ring" aria-hidden="true"></span>RADIUS</div>
+  <p class="tagline">Search from where you live, not from an airport.</p>
+</header>
+
+<!-- Demo mode only: shown when the SERVER says so (a data-demo attribute on
+     the html element, which the server adds in demo mode, or a search
+     response carrying demo: true) — see the demo block in app.js. -->
+<p class="demo-banner" id="demoBanner" role="note" hidden>Demo — fictional fares and estimated drive times. Nothing here is a real price.</p>
+
+<main>
+  <section class="console" aria-label="Search">
+    <div class="console-grid">
+      <label class="field loc-field">
+        <span class="field-label">From (your location)</span>
+        <!-- The suggestions hang from this row, so they open right under the
+             input even when the notes below it are showing. -->
+        <div class="loc-row">
+          <input id="location" type="text" placeholder="Town or address" autocomplete="off" spellcheck="false">
+          <button id="geoBtn" type="button" title="Use my location" aria-label="Use my current location">◎</button>
+          <div id="locSuggest" class="loc-suggest" hidden></div>
+        </div>
+        <!-- Demo mode only: one tap searches from Amsterdam, a town in the
+             server's offline table. -->
+        <p class="demo-try" id="demoTry" hidden><button type="button" class="try-btn" id="tryDemoBtn">Try Amsterdam</button></p>
+        <p class="geo-note" id="geoNote" hidden></p>
+        <!-- Shown only when a location really is stored in this browser (see
+             the "remembered on this device" block in app.js). Forget clears
+             everything remembered and returns the page to a first visit. -->
+        <p class="remember-note" id="rememberNote" hidden><span>Remembered on this device ·</span> <button type="button" class="forget-btn" id="forgetBtn">Forget</button></p>
+        <p class="geo-note" id="forgetFailNote" hidden></p>
+      </label>
+      <label class="field loc-field dest-field">
+        <span class="field-label">To (airport or city)</span>
+        <input id="destination" value="Stockholm Arlanda (ARN)" autocomplete="off" spellcheck="false" placeholder="City, airport or code…">
+        <div id="destSuggest" class="loc-suggest" hidden></div>
+      </label>
+      <label class="field">
+        <span class="field-label"><span id="dateLabelName">Departure</span><span class="label-date" id="dateEcho"></span></span>
+        <input id="date" type="date">
+      </label>
+      <label class="field">
+        <span class="field-label"><span id="returnLabelName">Return (optional)</span><span class="label-date" id="returnDateEcho"></span></span>
+        <input id="returnDate" type="date">
+      </label>
+      <!-- Travellers: the − / + buttons only change the number. Nothing is
+           searched until Apply (or any other search trigger) — see the
+           travellers block in app.js. A div, not a label: a label wrapping
+           several buttons would forward its clicks to the first one. -->
+      <div class="field travellers-field" role="group" aria-labelledby="travellersLabel">
+        <span class="field-label" id="travellersLabel">Travellers</span>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="adultsMinus" aria-label="Fewer adults" disabled>−</button>
+          <span class="step-value"><output id="adultsOut" aria-label="Adults">1</output> <span id="adultsUnit">adult</span></span>
+          <button type="button" class="step-btn" id="adultsPlus" aria-label="More adults">+</button>
+          <button type="button" class="step-apply" id="adultsApply" disabled>Apply</button>
+        </div>
+      </div>
+      <label class="field" id="tripDaysField">
+        <span class="field-label">Trip length (parking)</span>
+        <select id="tripDays">
+          <option value="2">2 days</option>
+          <option value="4" selected>4 days</option>
+          <option value="7">7 days</option>
+          <option value="14">14 days</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="range-instrument">
+      <div class="range-head">
+        <span class="field-label">Driving radius</span>
+        <output id="radiusOut" class="range-readout" for="radius">2H00</output>
+      </div>
+      <input id="radius" type="range" min="30" max="180" step="15" value="120" aria-label="Driving radius in minutes">
+    </div>
+
+    <div class="filters" role="group" aria-label="Filters">
+      <button class="chip" id="fDirect" aria-pressed="false">Direct only</button>
+      <button class="chip" id="fNoLcc" aria-pressed="false">No low-cost airlines</button>
+      <label class="chip chip-select">Min comfort <button type="button" class="info-dot" data-tip="Our editorial rating of the overall flying experience — seat, service, fees, reliability — out of 5. Guide: ★ 2.5+ decent budget · ★ 3.0+ standard · ★ 3.5+ full-service." aria-label="Explain the comfort rating">ⓘ</button>
+        <select id="fComfort">
+          <option value="">any</option>
+          <option value="2.5">★ 2.5+ budget</option>
+          <option value="3">★ 3.0+ standard</option>
+          <option value="3.5">★ 3.5+ premium</option>
+        </select>
+      </label>
+      <label class="chip chip-select" id="leaveHomeChip">Leave home after <button type="button" class="info-dot" data-tip="Counts the drive and the check-in buffer — this is when you'd have to leave the house." aria-label="Explain the leave-home-after filter">ⓘ</button>
+        <select id="fDepart">
+          <option value="">any time</option>
+          <option value="05:00">05:00</option>
+          <option value="06:00">06:00</option>
+          <option value="07:00">07:00</option>
+          <option value="08:00">08:00</option>
+          <option value="09:00">09:00</option>
+          <option value="10:00">10:00</option>
+          <option value="11:00">11:00</option>
+          <option value="12:00">12:00</option>
+          <option value="13:00">13:00</option>
+          <option value="14:00">14:00</option>
+          <option value="15:00">15:00</option>
+          <option value="16:00">16:00</option>
+          <option value="17:00">17:00</option>
+          <option value="18:00">18:00</option>
+          <option value="19:00">19:00</option>
+          <option value="20:00">20:00</option>
+          <option value="21:00">21:00</option>
+        </select>
+      </label>
+      <label class="chip chip-select" id="homeByChip" hidden>Home by <button type="button" class="info-dot" data-tip="Home by counts the drive: landing time plus the drive from that airport." aria-label="Explain the home-by filter">ⓘ</button>
+        <select id="fHomeBy">
+          <option value="">any time</option>
+          <option value="10:00">10:00</option>
+          <option value="11:00">11:00</option>
+          <option value="12:00">12:00</option>
+          <option value="13:00">13:00</option>
+          <option value="14:00">14:00</option>
+          <option value="15:00">15:00</option>
+          <option value="16:00">16:00</option>
+          <option value="17:00">17:00</option>
+          <option value="18:00">18:00</option>
+          <option value="19:00">19:00</option>
+          <option value="20:00">20:00</option>
+          <option value="21:00">21:00</option>
+          <option value="22:00">22:00</option>
+          <option value="23:00">23:00</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="controls-row" role="group" aria-label="Pricing and ranking">
+      <button class="chip" id="fBag" aria-pressed="true">One checked bag per traveller</button>
+      <button class="chip" id="fParking" aria-pressed="true">Airport parking</button>
+      <button class="weights-toggle" id="weightsToggle" aria-expanded="false" aria-controls="weightsPanel">
+        <span class="wt-icon" aria-hidden="true">≡</span> Ranking <span class="wt-chev" aria-hidden="true">▾</span>
+      </button>
+    </div>
+
+    <div class="weights" id="weightsPanel" hidden>
+      <div class="presets" id="presetRow" role="group" aria-label="Ranking presets"></div>
+      <div class="w-row"><span>True cost</span><input type="range" id="wCost" min="0" max="100" step="5" value="50"><output id="wCostOut">50</output></div>
+      <div class="w-row"><span>Door-to-door</span><input type="range" id="wTime" min="0" max="100" step="5" value="30"><output id="wTimeOut">30</output></div>
+      <div class="w-row"><span>Comfort</span><input type="range" id="wComfort" min="0" max="100" step="5" value="10"><output id="wComfortOut">10</output></div>
+      <div class="w-row"><span>Directness</span><input type="range" id="wDirect" min="0" max="100" step="5" value="20"><output id="wDirectOut">20</output></div>
+      <p class="w-note">Weights rank acceptable options. Filters above decide what is acceptable.</p>
+    </div>
+  </section>
+
+  <section aria-label="Airports in range">
+    <!-- The title is a disclosure: it collapses the board rows (never the
+         coverage note or the range-limit strip) and remembers the choice in
+         localStorage — see initBoardToggle in app.js. -->
+    <h2 class="board-title">
+      <button type="button" class="board-toggle" id="boardToggle" aria-expanded="true" aria-controls="board">
+        <span>Airports on your board<span class="board-count" id="boardCount"></span></span>
+        <span class="board-chev" aria-hidden="true">▾</span>
+      </button>
+    </h2>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section aria-label="Results">
+    <div class="results-head">
+      <h2 class="board-title" id="resultsTitle">Flights</h2>
+      <p class="hidden-note" id="hiddenNote" hidden></p>
+      <p class="hidden-note fail-note" id="failNote" hidden></p>
+      <p class="hidden-note est-note" id="estNote" hidden></p>
+      <p class="hidden-note quota-note" id="quotaNote" hidden></p>
+      <p class="hidden-note quota-note" id="busyNote" hidden></p>
+      <p class="hidden-note" id="freshNote" hidden></p>
+    </div>
+    <!-- The one live region: announces the pending state and the outcome
+         ("Searching flights to Stockholm", "Still searching…", "12 options")
+         instead of the whole result list — so #results carries no aria-live. -->
+    <p id="searchStatus" class="sr-only" role="status" aria-live="polite"></p>
+    <div id="results" class="results"></div>
+  </section>
+</main>
+
+<footer class="colophon">
+  <!-- Filled from each response (renderResults): the page never claims a
+       provider it has not heard from. -->
+  <span id="providerNote">data: —</span>
+  <span class="demo-footer" id="demoFooter" hidden>Demo — fictional fares and estimated drive times. Nothing here is a real price.</span>
+  <!-- Browser storage only, and worded as no more than that; hidden when
+       this browser's storage is known not to work. -->
+  <span id="rememberLine">This browser remembers your start location and settings for future visits.</span>
+  <span>scores are relative to this result set</span>
+</footer>
+
+<script src="app.js?v=33"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+name: tests
+
+# Every push to main, and by hand from the Actions tab. No secret is
+# configured and none is needed: both suites force mock mode, and the demo
+# image runs without any environment at all.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    # Pinned image: Playwright 1.56 (requirements-dev.txt) installs its
+    # browser dependencies on Ubuntu 24.04, not on newer images.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13", "3.14"]
+    env:
+      APP_ENV: development
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            constraints.txt
+      - name: Install the development requirements
+        run: python -m pip install -r requirements-dev.txt
+      - name: Install Chromium for the UI suite
+        run: python -m playwright install --with-deps chromium
+      - name: API suite
+        run: python -m pytest tests/ -q
+      - name: UI suite (Playwright)
+        run: python -m pytest tests_ui/ -q
+
+  prod-install:
+    # A clean virtualenv with ONLY requirements.txt, pip check, the app
+    # booted in production mode on dummy keys, GET /healthz -> 200.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: The production install boots on its own
+        run: bash scripts/check_prod_install.sh python
+
+  docker:
+    # The demo image, as a visitor gets it: built from the Dockerfile, run
+    # with no environment variables, checked on /healthz, then visited in a
+    # real browser (scripts/first_visit.py): the demo banner before any
+    # search, "Try Amsterdam", fictional fares with estimated drive times.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the demo image
+        run: docker build -t radius-flights-demo .
+      - name: Run it with no environment variables
+        run: docker run -d --name demo -p 8000:8000 radius-flights-demo
+      - name: GET /healthz from the container
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/healthz; then echo; exit 0; fi
+            sleep 1
+          done
+          echo "!! /healthz did not answer within 30 s"; docker logs demo; exit 1
+      - name: The container is the demo, and does not run as root
+        run: |
+          curl -fsS http://127.0.0.1:8000/ | grep -q 'data-demo="true"'
+          test "$(docker exec demo id -u)" != "0"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            constraints.txt
+      - name: Install Playwright for the first-visit check
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m playwright install --with-deps chromium
+      - name: A first visit, in a browser, against the container
+        run: python scripts/first_visit.py http://127.0.0.1:8000
+      - name: Container log
+        if: always()
+        run: docker logs demo
