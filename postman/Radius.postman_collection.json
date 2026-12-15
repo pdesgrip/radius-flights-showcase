@@ -9,6 +9,11 @@
       "key": "base_url",
       "value": "http://127.0.0.1:8000",
       "type": "string"
+    },
+    {
+      "key": "allow_remote",
+      "value": "false",
+      "type": "string"
     }
   ],
   "event": [
@@ -17,9 +22,13 @@
       "script": {
         "type": "text/javascript",
         "exec": [
+          "// Guard: the assertions describe the DEMO (fictional fares, estimated drive",
+          "// times). By default the collection only runs against a local server; set the",
+          "// collection variable allow_remote=true to run it against a remote demo on purpose.",
           "const url = pm.variables.get('base_url');",
-          "if (!/^http:\\/\\/(127\\.0\\.0\\.1|localhost)(:\\d+)?$/.test(url)) {",
-          "  throw new Error('This collection is intended for a local showcase demo only.');",
+          "const allowRemote = String(pm.variables.get('allow_remote') || '').toLowerCase() === 'true';",
+          "if (!allowRemote && !/^http:\\/\\/(127\\.0\\.0\\.1|localhost)(:\\d+)?$/.test(url)) {",
+          "  throw new Error('base_url is not local. Set allow_remote=true to run this collection against a remote demo deliberately.');",
           "}"
         ]
       }

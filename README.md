@@ -1,6 +1,7 @@
 # Radius Flights
 
 [![tests](https://github.com/pdesgrip/radius-flights-showcase/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/pdesgrip/radius-flights-showcase/actions/workflows/tests.yml)
+[![postman](https://github.com/pdesgrip/radius-flights-showcase/actions/workflows/postman.yml/badge.svg?branch=main)](https://github.com/pdesgrip/radius-flights-showcase/actions/workflows/postman.yml)
 
 Radius is a flight-comparison web app that searches from **where you live**,
 not from an airport. You give it a location and how far you are willing to
@@ -73,6 +74,13 @@ call a live API. On every push to `main`, GitHub Actions runs both on Python
 environment, and builds the Docker image, runs it with no environment at all
 and repeats a visitor's first visit in a real browser
 (`.github/workflows/tests.yml`).
+
+A third layer tests the running server from the outside: a Postman
+collection of 29 requests (98 assertion groups) covering the HTTP contract,
+the lookups, the search's business rules and its validation errors, run with
+Newman against the Docker image in its own workflow
+(`.github/workflows/postman.yml`). It needs no keys; see
+[postman/README.md](postman/README.md).
 
 What the tests are for — six examples, each with the reason it exists — is in
 **[TESTING.md](TESTING.md)**.
