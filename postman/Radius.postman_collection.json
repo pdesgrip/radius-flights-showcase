@@ -25,10 +25,20 @@
           "// Guard: the assertions describe the DEMO (fictional fares, estimated drive",
           "// times). By default the collection only runs against a local server; set the",
           "// collection variable allow_remote=true to run it against a remote demo on purpose.",
+          "// A thrown error alone does not stop Postman/Newman from sending the request, and",
+          "// pm.execution.skipRequest() alone would end the run green with nothing tested;",
+          "// so the guard records a failed assertion first, then skips the request.",
           "const url = pm.variables.get('base_url');",
           "const allowRemote = String(pm.variables.get('allow_remote') || '').toLowerCase() === 'true';",
           "if (!allowRemote && !/^http:\\/\\/(127\\.0\\.0\\.1|localhost)(:\\d+)?$/.test(url)) {",
-          "  throw new Error('base_url is not local. Set allow_remote=true to run this collection against a remote demo deliberately.');",
+          "  pm.test('base_url guard: local server, or allow_remote=true', function () {",
+          "    pm.expect.fail('base_url is not local. Set allow_remote=true to run this collection against a remote demo deliberately.');",
+          "  });",
+          "  if (pm.execution && typeof pm.execution.skipRequest === 'function') {",
+          "    pm.execution.skipRequest();",
+          "  } else {",
+          "    throw new Error('base_url is not local and this runner cannot skip requests; aborting.');",
+          "  }",
           "}"
         ]
       }
