@@ -35,6 +35,7 @@ of origin are used:
 | `scripts/first_visit.py`, `scripts/check_prod_install.sh` | Written for this project. |
 | `docs/screenshots/demo-960.png`, `docs/screenshots/demo-phone.png` | Made for this repository by `scripts/first_visit.py --shots`: screenshots of this app in demo mode, searched from Amsterdam. Every fare shown is fictional; the airline names are labels on the mock provider's output. |
 | `Dockerfile`, `.dockerignore`, `.github/workflows/tests.yml` | Written for this project (the workflow extends the private repository's with the Docker job). |
+| `postman/Radius.postman_collection.json`, `postman/README.md`, `.github/workflows/postman.yml` | Written for this project: a Postman collection against the demo (fictional data only; one variable, no credentials), its notes, and the workflow that runs it with Newman against the Docker image. |
 | `requirements.txt`, `constraints.txt`, `requirements-dev.txt`, `.python-version` | Written for this project: version pins. The packages they name are installed from PyPI when you install or build; none is copied into this repository. |
 | `.env.example`, `.gitignore`, `.gitattributes` | Written for this project. `.env.example` holds variable names and no values. |
 | `README.md`, `TESTING.md`, `PROVENANCE.md` | Written for this project. `TESTING.md` is the author's page "How Radius Flights is tested", with its numbers and fixture notes adjusted to this public tree. |
@@ -44,6 +45,7 @@ of origin are used:
 - **Typefaces.** The page asks Google Fonts for Archivo and IBM Plex Mono
   (both published under the SIL Open Font License 1.1). No font file is in
   this repository.
+- **Newman** (Postman's command-line runner, Apache-2.0) is fetched from npm by `npx` when the Postman workflow or the local command in `postman/README.md` runs; it is not in this repository.
 - **Python packages.** FastAPI, uvicorn, httpx, certifi, pydantic and
   python-dotenv in production; pytest, pytest-asyncio, Playwright,
   pytest-playwright and pip-audit for development — each under its own

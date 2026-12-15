@@ -1,0 +1,44 @@
+name: Postman API regression
+on:
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'data/**'
+      - 'postman/**'
+      - 'Dockerfile'
+      - 'requirements.txt'
+      - 'constraints.txt'
+      - '.dockerignore'
+      - '.github/workflows/postman.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postman:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build offline demo
+        run: docker build -t radius-flights-demo .
+      - name: Start offline demo
+        run: docker run -d --name postman-demo -p 127.0.0.1:8000:8000 radius-flights-demo
+      - name: Wait for health
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/healthz; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Run Postman collection
+        run: npx --yes newman@6.2.1 run postman/Radius.postman_collection.json --timeout-request 15000
+      - name: Container log
+        if: always()
+        run: docker logs postman-demo
+      - name: Stop container
+        if: always()
+        run: docker rm -f postman-demo
