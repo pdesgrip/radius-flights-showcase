@@ -82,6 +82,14 @@ Newman against the Docker image in its own workflow
 (`.github/workflows/postman.yml`). It needs no keys; see
 [postman/README.md](postman/README.md).
 
+A fourth, smaller layer is a TypeScript port of eight of the browser tests
+(`e2e-ts/`, `@playwright/test`, strict TypeScript, page objects, role and
+test-id locators) — the core journey, a filter, form validation, an error
+state via network mocking, a response patched in flight, and an API check
+with Playwright's request context. Playwright starts the app in demo mode
+itself; it runs as its own job in the same workflow and uploads the HTML
+report and traces. See [e2e-ts/README.md](e2e-ts/README.md).
+
 What the tests are for — six examples, each with the reason it exists — is in
 **[TESTING.md](TESTING.md)**.
 

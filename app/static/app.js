@@ -295,7 +295,7 @@ function showFirstVisit() {
   const results = $("results");
   results.classList.remove("updating");
   results.setAttribute("aria-busy", "false");
-  results.innerHTML = `<div class="empty" id="startPrompt">${START_PROMPT}</div>`;
+  results.innerHTML = `<div class="empty" id="startPrompt" data-testid="start-prompt">${START_PROMPT}</div>`;
   renderedKey = null;
   $("resultsTitle").textContent = "Flights";
   $("providerNote").textContent = "data: —";
@@ -569,7 +569,7 @@ function renderResults(data, weights, includeBag) {
         : "";
       const why = i === 0 && data.results.length > 1 ? whyLine(r, data.results[1], weights) : "";
       return `
-      <article class="result${i === 0 ? " best" : ""}">
+      <article class="result${i === 0 ? " best" : ""}" data-testid="result-card">
         ${i === 0 ? (r.cost.bag_unknown
           ? `<span class="best-tag provisional" data-tip="${esc(PROVISIONAL_EXPLAINER)}" role="button" tabindex="0">BEST OVERALL · PROVISIONAL</span>`
           : `<span class="best-tag">BEST OVERALL</span>`) : ""}
@@ -584,7 +584,7 @@ function renderResults(data, weights, includeBag) {
               ${r.cost.bag_unknown
                 ? `<span class="r-total-label provisional" data-tip="${esc(KNOWN_COST_EXPLAINER)}" role="button" tabindex="0">known cost</span>`
                 : `<span class="r-total-label">true cost</span>`}
-              <span class="r-total-num">${eur(r.cost.total_eur)}</span>
+              <span class="r-total-num" data-testid="result-total">${eur(r.cost.total_eur)}</span>
             </div>
           </div>${partyLine}
         </div>
@@ -694,7 +694,7 @@ function showErrorBlock(text, retry, announcement = text) {
   results.classList.remove("updating");
   results.setAttribute("aria-busy", "false");
   $("resultsTitle").textContent = "Flights";
-  results.innerHTML = `<div class="empty fail" id="searchError">${esc(text)}${retry ? ' <button type="button" id="retryFailed">retry</button>' : ""}</div>`;
+  results.innerHTML = `<div class="empty fail" id="searchError" role="alert">${esc(text)}${retry ? ' <button type="button" id="retryFailed">retry</button>' : ""}</div>`;
   if (retry) $("retryFailed").onclick = () => search();
   announce(announcement);
 }
