@@ -91,7 +91,9 @@ itself; it runs as its own job in the same workflow and uploads the HTML
 report and traces. See [e2e-ts/README.md](e2e-ts/README.md).
 
 What the tests are for — six examples, each with the reason it exists — is in
-**[TESTING.md](TESTING.md)**.
+**[TESTING.md](TESTING.md)**. The complete list — every test in every suite,
+grouped by area, generated from the code by `scripts/test_inventory.py` and
+checked in CI — is **[TEST_INVENTORY.md](TEST_INVENTORY.md)**.
 
 ## Architecture
 
