@@ -8,7 +8,18 @@ assertions. It is an addition beside the Python suites, not a replacement:
 It runs **only against demo mode**. Playwright starts the app itself
 (`webServer` in `playwright.config.ts`) with `APP_ENV=demo`, which forces
 the built-in mock flight provider and estimated drive times whatever keys
-exist on the machine. No fare supplier is called, no secret is read.
+exist on the machine, and with `BETA_PASSWORD` and the provider keys blanked
+so nothing exported in the shell changes how the demo behaves. No fare
+supplier is called, no secret is read.
+
+A guard enforces this before any test runs (`global-setup.ts` →
+`support/demoGuard.ts`): it fetches the page and requires the server's own
+demo marker (`data-demo="true"` on `<html>`), which the app stamps only in
+demo mode. If the server on the port is not the demo — for instance a
+development-mode instance left running — the whole run aborts with
+`NotADemoServerError` and nothing is searched. `tests/demo-guard.spec.ts`
+proves the guard against fake servers (demo, not demo, 401 gate, no server)
+and against the real server under test.
 
 ## What is in it
 
@@ -22,6 +33,7 @@ exist on the machine. No fare supplier is called, no secret is read.
 | `quota-note.spec.ts` | response mutation (`route.fetch` + patch): the supplier-quota note, countdown and retry |
 | `geolocation-unavailable.spec.ts` | an init script removes `navigator.geolocation`; the page explains itself |
 | `api-contract.spec.ts` | the API from the outside with Playwright's `request` context, no browser |
+| `demo-guard.spec.ts` | the demo-only guarantee itself: the global-setup guard accepts the demo and refuses anything else |
 
 `pages/` holds the page objects (`SearchPage`, `ResultCard`), `support/` the
 fixtures (a seeded returning visitor, a pinned date) and the API wrapper.
@@ -78,7 +90,8 @@ npm run typecheck
 ```
 
 If a server is already running on port 8767 the suite reuses it (locally
-only; in CI it always starts its own).
+only; in CI it always starts its own) — after the guard has confirmed it is
+the demo. A development-mode server on that port stops the run.
 
 ## Where failures land
 
