@@ -1,9 +1,11 @@
 name: tests
 
-# Every push to main, and by hand from the Actions tab. No secret is
-# configured and none is needed: both suites force mock mode, and the demo
-# image runs without any environment at all.
+# Every pull request to main, every push to main, and by hand from the
+# Actions tab. No secret is configured and none is needed: both suites force
+# mock mode, and the demo image runs without any environment at all.
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:

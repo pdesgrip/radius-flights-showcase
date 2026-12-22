@@ -69,7 +69,7 @@ python -m pytest tests_ui/ -q        # browser suite (Playwright) — 148 tests
 ```
 
 Both suites are offline and deterministic: they force mock mode and never
-call a live API. On every push to `main`, GitHub Actions runs both on Python
+call a live API. On every pull request to `main` and every push to it, GitHub Actions runs both on Python
 3.13 and 3.14, proves that the production install boots from a clean
 environment, and builds the Docker image, runs it with no environment at all
 and repeats a visitor's first visit in a real browser

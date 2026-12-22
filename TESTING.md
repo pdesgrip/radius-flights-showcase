@@ -2,7 +2,7 @@
 
 *Paul Desgrippes — December 2026*
 
-Radius Flights is a flight-comparison web app (FastAPI + vanilla JavaScript, hosted on Render) that searches every airport within a driving radius of your home and ranks the options on true cost — ticket, checked bag, parking, fuel — and door-to-door time. It is about 5,900 lines of application code and 9,400 lines of tests: 384 backend tests and 148 browser tests, run locally before every change and on GitHub Actions on every push to main, on Python 3.13 and 3.14, with a separate job that proves the production install boots from a clean environment.
+Radius Flights is a flight-comparison web app (FastAPI + vanilla JavaScript, hosted on Render) that searches every airport within a driving radius of your home and ranks the options on true cost — ticket, checked bag, parking, fuel — and door-to-door time. It is about 5,900 lines of application code and 9,400 lines of tests: 384 backend tests and 148 browser tests, run locally before every change and on GitHub Actions on every pull request to main and every push to it, on Python 3.13 and 3.14, with a separate job that proves the production install boots from a clean environment.
 
 The count matters less than what the tests are for. Six examples, each with the reason it exists.
 
@@ -148,7 +148,7 @@ Opaque per-search identifiers are blanked at write time, and the test for that c
 
 ## How it runs
 
-Both suites run from a git worktree outside the repository before every delivery, so the real `.env` cannot be reached; the conftests force mock mode and blank the provider keys. On every push to main, GitHub Actions runs the API suite and the browser suite on Python 3.13 and 3.14, and a third job builds a clean virtual environment from the production requirements alone, boots the app in production mode with dummy keys and checks `/healthz`. In this public repository a fourth job builds the demo's Docker image, runs it with no environment at all and repeats a visitor's first visit in a real browser. Each change ships — in the private repository — with a `CHANGES.md` entry that records what was tested, on which Python, and what was deliberately not verified.
+Both suites run from a git worktree outside the repository before every delivery, so the real `.env` cannot be reached; the conftests force mock mode and blank the provider keys. On every pull request to main and every push to it, GitHub Actions runs the API suite and the browser suite on Python 3.13 and 3.14, and a third job builds a clean virtual environment from the production requirements alone, boots the app in production mode with dummy keys and checks `/healthz`. In this public repository a fourth job builds the demo's Docker image, runs it with no environment at all and repeats a visitor's first visit in a real browser. Each change ships — in the private repository — with a `CHANGES.md` entry that records what was tested, on which Python, and what was deliberately not verified.
 
 ## Beside the suites: the API from the outside
 
@@ -164,7 +164,7 @@ Paul writes the requirement and its acceptance criteria, reviews what comes back
 
 **Triage of a failure.** A red run is read before it is touched: the assertion, the screenshot or trace, and the app code it is about. The question is which is wrong, the test's expectation or the app's behaviour — the app's documented intent decides. A test built on a wrong assumption is corrected and said so; a real defect becomes an app fix with the test kept as its proof. Retries never make a failure go away. Paul decides when the two disagree.
 
-**Review before merge, and what CI enforces.** Paul reads the whole diff, checks that nothing from the private repository leaked in, and reads the run output. CI then enforces it on every push to `main`: both Python suites on 3.13 and 3.14, the production-install check, the Docker image's first visit, the Postman collection against the image and the TypeScript suite — each a job that fails when a test fails.
+**Review before merge, and what CI enforces.** Paul reads the whole diff, checks that nothing from the private repository leaked in, and reads the run output. CI then enforces it on every pull request to `main` and every push to it: both Python suites on 3.13 and 3.14, the production-install check, the Docker image's first visit, the Postman collection against the image and the TypeScript suite — each a job that fails when a test fails.
 
 **Worked example, from this port.** The first run of the TypeScript suite failed three of eleven tests. Two shared one test-side mistake: `getByRole('status')` matched three elements, because the page's two `<output>` read-outs carry that role too — fixed by giving the status region an accessible name (`aria-label="Search status"`) and locating it by name. The third was a wrong assumption: the test expected `/healthz` in `openapi.json`, but `app/main.py` registers it with `include_in_schema=False` on purpose. The test was corrected, not the app. After the fixes: 11 passed, and 55 of 55 across five repeats.
 
