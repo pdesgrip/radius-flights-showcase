@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=33">
+<link rel="stylesheet" href="styles.css?v=34">
 </head>
 <body>
 
@@ -19,7 +19,7 @@
 <!-- Demo mode only: shown when the SERVER says so (a data-demo attribute on
      the html element, which the server adds in demo mode, or a search
      response carrying demo: true) — see the demo block in app.js. -->
-<p class="demo-banner" id="demoBanner" role="note" hidden>Demo — fictional fares and estimated drive times. Nothing here is a real price.</p>
+<p class="demo-banner" data-testid="demo-banner" id="demoBanner" role="note" hidden>Demo — fictional fares and estimated drive times. Nothing here is a real price.</p>
 
 <main>
   <section class="console" aria-label="Search">
@@ -29,18 +29,18 @@
         <!-- The suggestions hang from this row, so they open right under the
              input even when the notes below it are showing. -->
         <div class="loc-row">
-          <input id="location" type="text" placeholder="Town or address" autocomplete="off" spellcheck="false">
+          <input id="location" type="text" data-testid="location-input" placeholder="Town or address" autocomplete="off" spellcheck="false">
           <button id="geoBtn" type="button" title="Use my location" aria-label="Use my current location">◎</button>
           <div id="locSuggest" class="loc-suggest" hidden></div>
         </div>
         <!-- Demo mode only: one tap searches from Amsterdam, a town in the
              server's offline table. -->
         <p class="demo-try" id="demoTry" hidden><button type="button" class="try-btn" id="tryDemoBtn">Try Amsterdam</button></p>
-        <p class="geo-note" id="geoNote" hidden></p>
+        <p class="geo-note" id="geoNote" data-testid="geo-note" hidden></p>
         <!-- Shown only when a location really is stored in this browser (see
              the "remembered on this device" block in app.js). Forget clears
              everything remembered and returns the page to a first visit. -->
-        <p class="remember-note" id="rememberNote" hidden><span>Remembered on this device ·</span> <button type="button" class="forget-btn" id="forgetBtn">Forget</button></p>
+        <p class="remember-note" id="rememberNote" data-testid="remember-note" hidden><span>Remembered on this device ·</span> <button type="button" class="forget-btn" id="forgetBtn">Forget</button></p>
         <p class="geo-note" id="forgetFailNote" hidden></p>
       </label>
       <label class="field loc-field dest-field">
@@ -50,11 +50,11 @@
       </label>
       <label class="field">
         <span class="field-label"><span id="dateLabelName">Departure</span><span class="label-date" id="dateEcho"></span></span>
-        <input id="date" type="date">
+        <input id="date" type="date" data-testid="departure-date">
       </label>
       <label class="field">
         <span class="field-label"><span id="returnLabelName">Return (optional)</span><span class="label-date" id="returnDateEcho"></span></span>
-        <input id="returnDate" type="date">
+        <input id="returnDate" type="date" data-testid="return-date">
       </label>
       <!-- Travellers: the − / + buttons only change the number. Nothing is
            searched until Apply (or any other search trigger) — see the
@@ -170,38 +170,38 @@
         <span class="board-chev" aria-hidden="true">▾</span>
       </button>
     </h2>
-    <div class="board" id="board"></div>
+    <div class="board" id="board" data-testid="airport-board"></div>
   </section>
 
   <section aria-label="Results">
     <div class="results-head">
       <h2 class="board-title" id="resultsTitle">Flights</h2>
-      <p class="hidden-note" id="hiddenNote" hidden></p>
-      <p class="hidden-note fail-note" id="failNote" hidden></p>
-      <p class="hidden-note est-note" id="estNote" hidden></p>
-      <p class="hidden-note quota-note" id="quotaNote" hidden></p>
+      <p class="hidden-note" id="hiddenNote" data-testid="hidden-note" hidden></p>
+      <p class="hidden-note fail-note" id="failNote" data-testid="fail-note" hidden></p>
+      <p class="hidden-note est-note" id="estNote" data-testid="estimate-note" hidden></p>
+      <p class="hidden-note quota-note" id="quotaNote" data-testid="quota-note" hidden></p>
       <p class="hidden-note quota-note" id="busyNote" hidden></p>
       <p class="hidden-note" id="freshNote" hidden></p>
     </div>
     <!-- The one live region: announces the pending state and the outcome
          ("Searching flights to Stockholm", "Still searching…", "12 options")
          instead of the whole result list — so #results carries no aria-live. -->
-    <p id="searchStatus" class="sr-only" role="status" aria-live="polite"></p>
-    <div id="results" class="results"></div>
+    <p id="searchStatus" class="sr-only" role="status" aria-label="Search status" aria-live="polite"></p>
+    <div id="results" class="results" data-testid="results"></div>
   </section>
 </main>
 
 <footer class="colophon">
   <!-- Filled from each response (renderResults): the page never claims a
        provider it has not heard from. -->
-  <span id="providerNote">data: —</span>
-  <span class="demo-footer" id="demoFooter" hidden>Demo — fictional fares and estimated drive times. Nothing here is a real price.</span>
+  <span id="providerNote" data-testid="provider-note">data: —</span>
+  <span class="demo-footer" data-testid="demo-footer" id="demoFooter" hidden>Demo — fictional fares and estimated drive times. Nothing here is a real price.</span>
   <!-- Browser storage only, and worded as no more than that; hidden when
        this browser's storage is known not to work. -->
   <span id="rememberLine">This browser remembers your start location and settings for future visits.</span>
   <span>scores are relative to this result set</span>
 </footer>
 
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 </body>
 </html>

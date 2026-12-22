@@ -69,7 +69,7 @@ python -m pytest tests_ui/ -q        # browser suite (Playwright) — 148 tests
 ```
 
 Both suites are offline and deterministic: they force mock mode and never
-call a live API. On every push to `main`, GitHub Actions runs both on Python
+call a live API. On every pull request to `main` and every push to it, GitHub Actions runs both on Python
 3.13 and 3.14, proves that the production install boots from a clean
 environment, and builds the Docker image, runs it with no environment at all
 and repeats a visitor's first visit in a real browser
@@ -81,6 +81,14 @@ the lookups, the search's business rules and its validation errors, run with
 Newman against the Docker image in its own workflow
 (`.github/workflows/postman.yml`). It needs no keys; see
 [postman/README.md](postman/README.md).
+
+A fourth, smaller layer is a TypeScript port of eight of the browser tests
+(`e2e-ts/`, `@playwright/test`, strict TypeScript, page objects, role and
+test-id locators) — the core journey, a filter, form validation, an error
+state via network mocking, a response patched in flight, and an API check
+with Playwright's request context. Playwright starts the app in demo mode
+itself; it runs as its own job in the same workflow and uploads the HTML
+report and traces. See [e2e-ts/README.md](e2e-ts/README.md).
 
 What the tests are for — six examples, each with the reason it exists — is in
 **[TESTING.md](TESTING.md)**.
