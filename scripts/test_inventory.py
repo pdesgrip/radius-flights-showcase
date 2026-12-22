@@ -8,7 +8,9 @@ Sources, each the runner's own view so the totals match what it reports:
 
 * the Python suites (tests/, tests_ui/) through pytest's collection
   (``--collect-only``), so parametrised cases count as pytest counts them;
-  the description is the first line of each test function's docstring;
+  the description is the first sentence of each test function's docstring
+  (wrapped lines joined, cut at about 160 characters on a word), or the test
+  name turned into words when there is no docstring;
 * the TypeScript suite (e2e-ts/) through ``npx playwright test --list``
   with the JSON reporter;
 * the Postman collection through its JSON: one row per request, with the
@@ -75,28 +77,30 @@ FILE_AREA = {
     "tests_ui/test_demo.py": "modes",
 }
 
-# For tests_ui/test_smoke.py: first matching rule wins (order matters).
+# For tests_ui/test_smoke.py: matched against the FUNCTION NAME only (never
+# the parameter id); the first matching rule wins, so order matters. Tests
+# that match no rule fall through to "search" and are printed when the
+# inventory is generated, so the fall-through can be checked by eye.
 NAME_RULES = [
     (r"quota|busy_note|rate_limit", "quota"),
     (r"handoff|supplier|whatever_note", "hand-off"),
-    (r"bag|price|cost|party|adults|travellers|best_badge|best_card|tie_", "pricing"),
+    (r"tie_|best_card|ranking|comfort|weights|score", "ranking"),
+    (r"bag|price|cost|party|adults|travellers|best_badge", "pricing"),
     (r"csp", "security"),
-    (r"remember|forget|stored|storage|first_visit|returning_visit|location|geo_button|place_name|town|use_my_location", "location"),
+    (r"remember|forget|stored|storage|first_visit|returning_visit|location|geo_button|place_name|town", "location"),
     (r"demo", "modes"),
-    (r"ranking|comfort|weights|score", "ranking"),
-    (r"provider|footer|prices_were_checked", "operations"),
+    (r"provider|footer", "operations"),
 ]
+DEFAULT_AREA = "search"
 
 
-def area_for(nodeid: str) -> str:
-    file_part = nodeid.split("::", 1)[0]
+def area_for(file_part: str, func: str) -> str:
     if file_part in FILE_AREA:
         return FILE_AREA[file_part]
-    name = nodeid.split("::", 1)[1].lower() if "::" in nodeid else ""
     for pattern, area in NAME_RULES:
-        if re.search(pattern, name):
+        if re.search(pattern, func.lower()):
             return area
-    return "search"
+    return DEFAULT_AREA
 
 
 # --------------------------------------------------------------- python ---
@@ -112,8 +116,30 @@ def pytest_nodeids() -> list[str]:
     return ids
 
 
+MAX_DESCRIPTION = 160
+
+
+def first_sentence(doc: str, limit: int = MAX_DESCRIPTION) -> str:
+    """The first sentence of a docstring, wrapped lines joined into one, cut
+    at ``limit`` characters on a word boundary (with an ellipsis)."""
+    text = " ".join(part.strip() for part in doc.strip().split("\n"))
+    text = re.sub(r"\s+", " ", text).strip()
+    match = re.search(r"[.!?](?=\s|$)", text)
+    sentence = text[: match.end()] if match else text
+    if len(sentence) <= limit:
+        return sentence
+    cut = sentence[:limit].rsplit(" ", 1)[0].rstrip(" ,;:—-")
+    return cut + "…"
+
+
+def name_as_words(func: str) -> str:
+    """``test_a_queued_search_is_one_search`` -> ``a queued search is one search``."""
+    return re.sub(r"^test_", "", func).replace("_", " ").strip()
+
+
 def docstring_index() -> dict[tuple[str, str], str]:
-    """(file, function name) -> first line of the docstring, or ''."""
+    """(file, function name) -> the description: the docstring's first
+    sentence, or the name as words when there is no docstring."""
     index: dict[tuple[str, str], str] = {}
     for suite in PYTHON_SUITES:
         for path in sorted((ROOT / suite).glob("test_*.py")):
@@ -122,7 +148,7 @@ def docstring_index() -> dict[tuple[str, str], str]:
             for node in ast.walk(tree):
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test_"):
                     doc = ast.get_docstring(node) or ""
-                    index[(rel, node.name)] = doc.strip().splitlines()[0].strip() if doc else ""
+                    index[(rel, node.name)] = first_sentence(doc) if doc.strip() else name_as_words(node.name)
     return index
 
 
@@ -136,10 +162,24 @@ def python_rows() -> list[dict[str, str]]:
             "suite": file_part.split("/", 1)[0],
             "file": file_part,
             "test": rest,
-            "doc": docs.get((file_part, func), ""),
-            "area": area_for(nodeid),
+            "func": func,
+            "doc": docs.get((file_part, func)) or name_as_words(func),
+            "area": area_for(file_part, func),
         })
     return rows
+
+
+def report_fallthrough(rows: list[dict[str, str]]) -> None:
+    """Name the test functions that no rule placed (they sit in the default
+    area), so a new test landing in the wrong area is noticed."""
+    seen: list[str] = []
+    for r in rows:
+        if r["file"] not in FILE_AREA and r["area"] == DEFAULT_AREA and r["func"] not in seen:
+            seen.append(r["func"])
+    if seen:
+        print(f"{len(seen)} test function(s) in {DEFAULT_AREA!r} by default (no area rule matched):", file=sys.stderr)
+        for func in seen:
+            print(f"  {func}", file=sys.stderr)
 
 
 # ----------------------------------------------------------- typescript ---
@@ -210,7 +250,7 @@ def render(py: list[dict[str, str]], ts: list[dict[str, str]], pm: list[dict[str
     out.append(f"| `tests_ui/` (browser, Python Playwright) | pytest | {per_suite.get('tests_ui', 0)} |")
     out.append(f"| `e2e-ts/` (browser + API, TypeScript Playwright) | @playwright/test | {len(ts)} |")
     out.append(f"| `postman/` (API from the outside) | Newman | {len(pm)} requests, {total_checks} named checks |")
-    out.append(f"| **Total** | | **{total_py + len(ts) + len(pm)} tests and requests** ({total_py} pytest, {len(ts)} Playwright TS, {len(pm)} Postman requests) |")
+    out.append(f"| **Total** | | **{total_py + len(ts)} automated tests** ({total_py} pytest, {len(ts)} Playwright TypeScript), plus a Postman collection of {len(pm)} requests and {total_checks} named checks |")
     out.append("")
     out.append("Per file (pytest counts parametrised cases individually, as the runner reports them):\n")
     out.append("| File | Tests |")
@@ -264,7 +304,9 @@ def render(py: list[dict[str, str]], ts: list[dict[str, str]], pm: list[dict[str
 
 def main(argv: list[str]) -> int:
     check = "--check" in argv
-    content = render(python_rows(), typescript_rows(), postman_rows())
+    py = python_rows()
+    report_fallthrough(py)
+    content = render(py, typescript_rows(), postman_rows())
     if check:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.exists() else ""
         if current != content:
