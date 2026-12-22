@@ -150,3 +150,33 @@ jobs:
           path: e2e-ts/test-results/
           retention-days: 14
           if-no-files-found: ignore
+
+  inventory:
+    # TEST_INVENTORY.md is generated from the tests (scripts/test_inventory.py:
+    # pytest's collection, `playwright test --list`, the Postman JSON). This
+    # regenerates it and fails if the committed file differs, so the list
+    # cannot drift from the tests.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            constraints.txt
+      - name: Install the development requirements (pytest collects the suites)
+        run: python -m pip install -r requirements-dev.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: e2e-ts/package-lock.json
+      - name: Install the TypeScript suite (for `playwright test --list`; no browser needed)
+        run: npm ci
+        working-directory: e2e-ts
+      - name: The committed inventory matches the tests
+        run: python scripts/test_inventory.py --check

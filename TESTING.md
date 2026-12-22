@@ -4,7 +4,7 @@
 
 Radius Flights is a flight-comparison web app (FastAPI + vanilla JavaScript, hosted on Render) that searches every airport within a driving radius of your home and ranks the options on true cost — ticket, checked bag, parking, fuel — and door-to-door time. It is about 5,900 lines of application code and 9,400 lines of tests: 384 backend tests and 148 browser tests, run locally before every change and on GitHub Actions on every pull request to main and every push to it, on Python 3.13 and 3.14, with a separate job that proves the production install boots from a clean environment.
 
-The count matters less than what the tests are for. Six examples, each with the reason it exists.
+The count matters less than what the tests are for. Six examples, each with the reason it exists. (The complete list, generated from the code and kept current by CI, is [TEST_INVENTORY.md](TEST_INVENTORY.md).)
 
 ## 1. Time under test control: the supplier's rate limit
 
