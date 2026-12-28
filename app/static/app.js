@@ -475,7 +475,11 @@ function renderResults(data, weights, includeBag) {
   const est = $("estNote");
   if (data.drive_times_estimated) {
     est.hidden = false;
-    est.textContent = "Live road routing was unavailable — drive times are straight-line estimates, so door-to-door times and fuel costs are approximate.";
+    // In the demo the estimates are by design, not a fault: say so neutrally.
+    // Outside it, an estimate means live road routing really was unavailable.
+    est.textContent = data.demo === true
+      ? "Demo: drive times are straight-line estimates, so door-to-door times and fuel costs are approximate."
+      : "Live road routing was unavailable — drive times are straight-line estimates, so door-to-door times and fuel costs are approximate.";
   } else {
     est.hidden = true;
   }

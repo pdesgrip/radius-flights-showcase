@@ -30,6 +30,9 @@ test.describe('the core journey: one tap on "Try Amsterdam"', () => {
     await expect(search.resultCards).toHaveCount(data.results.length);
     await search.card(0).expectEuroTotal();
     await expect(search.estimateNote).toBeVisible();          // estimated drive times, said on the page
+    await expect(search.estimateNote).toHaveText(             // ... as the demo's design, never as a fault
+      'Demo: drive times are straight-line estimates, so door-to-door times and fuel costs are approximate.',
+    );
     await expect(search.airportBoard).toContainText('AMS');
     await expect(search.providerNote).toContainText('data: mock provider');
     await expect(search.demoBanner).toBeVisible();            // still there with results on screen
