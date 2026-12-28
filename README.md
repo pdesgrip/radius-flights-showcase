@@ -3,6 +3,10 @@
 [![tests](https://github.com/pdesgrip/radius-flights-showcase/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/pdesgrip/radius-flights-showcase/actions/workflows/tests.yml)
 [![postman](https://github.com/pdesgrip/radius-flights-showcase/actions/workflows/postman.yml/badge.svg?branch=main)](https://github.com/pdesgrip/radius-flights-showcase/actions/workflows/postman.yml)
 
+**Live demo: [radius-flights-showcase.onrender.com](https://radius-flights-showcase.onrender.com)** —
+this repository running in demo mode: fictional fares and estimated drive
+times, and no call to any flight supplier. Press "Try Amsterdam".
+
 Radius is a flight-comparison web app that searches from **where you live**,
 not from an airport. You give it a location and how far you are willing to
 drive; it finds every airport inside that driving radius and puts every
@@ -17,9 +21,10 @@ unknown. It is a FastAPI backend and a vanilla-JavaScript frontend with no
 build step.
 
 **Status:** the private beta is on hold pending a permitted fare supplier.
-This repository is a public copy of the code for review; the demo in it runs
-on **fictional fares** and estimated drive times, and contains no supplier
-data and no keys.
+This repository is a public copy of the code for review, deployed as the
+live demo above from `main` once CI has passed; the demo runs on
+**fictional fares** and estimated drive times, and contains no supplier data
+and no keys.
 
 | 960 px | Phone |
 | --- | --- |
@@ -29,6 +34,9 @@ Both screenshots are the demo, searched from Amsterdam, taken with Playwright
 by `scripts/first_visit.py`.
 
 ## Run the demo
+
+The quickest way is the [live demo](https://radius-flights-showcase.onrender.com).
+To run the same thing yourself:
 
 **With Docker** — no keys, no configuration:
 
@@ -73,7 +81,8 @@ call a live API. On every pull request to `main` and every push to it, GitHub Ac
 3.13 and 3.14, proves that the production install boots from a clean
 environment, and builds the Docker image, runs it with no environment at all
 and repeats a visitor's first visit in a real browser
-(`.github/workflows/tests.yml`).
+(`.github/workflows/tests.yml`). A push to `main` whose checks pass is then
+deployed to the live demo on Render.
 
 A third layer tests the running server from the outside: a Postman
 collection of 29 requests (98 assertion groups) covering the HTTP contract,
@@ -137,6 +146,6 @@ it comes from.
 ## Licence and contact
 
 All rights reserved. Source published for review; recruiters and reviewers
-may run it locally for evaluation.
+may use the live demo or run it locally for evaluation.
 
 Paul Desgrippes — paul@radiusflights.com
