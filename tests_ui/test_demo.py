@@ -16,6 +16,8 @@ from playwright.sync_api import expect
 
 BANNER = "Demo — fictional fares and estimated drive times. Nothing here is a real price."
 DEMO_PARTS = ("#demoBanner", "#demoFooter", "#demoTry")
+DEMO_EST_NOTE = "Demo: drive times are straight-line estimates, so door-to-door times and fuel costs are approximate."
+ROUTING_EST_NOTE = "Live road routing was unavailable — drive times are straight-line estimates, so door-to-door times and fuel costs are approximate."
 
 
 def _open(page, url):
@@ -58,6 +60,9 @@ def test_nothing_of_the_demo_shows_after_a_search_outside_demo_mode(app_page):
     for part in DEMO_PARTS:
         expect(app_page.locator(part)).to_be_hidden()
     expect(app_page.locator("#providerNote")).to_contain_text("mock provider")
+    # The same estimated drive times, outside the demo: the note keeps naming the routing failure.
+    expect(app_page.locator("#estNote")).to_be_visible()
+    expect(app_page.locator("#estNote")).to_have_text(ROUTING_EST_NOTE)
 
 
 def test_try_amsterdam_picks_the_town_and_shows_fictional_fares(page, demo_server):
@@ -78,6 +83,7 @@ def test_try_amsterdam_picks_the_town_and_shows_fictional_fares(page, demo_serve
     assert page.locator(".result").count() == len(data["results"]) >= 1
     expect(page.locator(".result").first.locator(".r-total")).to_contain_text("€")
     expect(page.locator("#estNote")).to_be_visible()                           # estimated drive times, said on the page
+    expect(page.locator("#estNote")).to_have_text(DEMO_EST_NOTE)                # ... as the demo's design, not as a fault
     expect(page.locator("#board")).to_contain_text("AMS")
     expect(page.locator("#providerNote")).to_contain_text("data: mock provider")
     expect(page.locator("#demoBanner")).to_be_visible()                        # still there with results on screen
