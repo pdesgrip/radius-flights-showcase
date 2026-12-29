@@ -64,15 +64,27 @@ def normalize(values: list[float], value: float, lower_is_better: bool) -> float
     If every option is identical on this axis, the axis is uninformative
     and everyone gets 1.0 (neutral — it neither helps nor hurts anyone
     relative to the others).
+
+    If the values differ but the fence collapses to a single point — the
+    exact condition is Q1 == Q3 while the raw minimum and maximum differ
+    (four equal values out of five do it; three out of four do not) — the
+    fence is useless, not the axis:
+    normalising against it would score every option 1.0 and hide a real
+    difference (a 600 beside four 100s; one airline dominating a result
+    set on comfort). The range then falls back to the raw min..max, which
+    keeps the ordering; without a spread there is no outlier to protect
+    the others from.
     """
     s = sorted(values)
+    if s[0] == s[-1]:
+        return 1.0
     q1 = _percentile(s, 0.25)
     q3 = _percentile(s, 0.75)
     iqr = q3 - q1
     lo = max(s[0], q1 - IQR_FENCE * iqr)
     hi = min(s[-1], q3 + IQR_FENCE * iqr)
     if hi == lo:
-        return 1.0
+        lo, hi = s[0], s[-1]
     clamped = min(max(value, lo), hi)
     n = (clamped - lo) / (hi - lo)
     return 1.0 - n if lower_is_better else n

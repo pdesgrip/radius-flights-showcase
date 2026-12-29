@@ -99,3 +99,72 @@ def test_scores_depend_on_relative_costs_not_on_their_scale():
                         door_to_door_minutes=o.door_to_door_minutes, comfort=o.comfort,
                         directness=o.directness) for o in opts]
     assert score_options(doubled) == score_options(opts)
+
+
+# --- a collapsed clamp range must not hide real differences -----------------
+# When Q1 == Q3 while the raw minimum and maximum differ (four equal values
+# out of five do it; three out of four do not), the Tukey fence collapses to
+# one point. That used to score EVERY option 1.0 on the
+# axis — a 600 looked the same as four 100s. The fix falls back to the raw
+# min..max range whenever the values differ but the fence does not.
+
+COST_ONLY = {"cost": 100, "time": 0, "comfort": 0, "directness": 0}
+TIME_ONLY = {"cost": 0, "time": 100, "comfort": 0, "directness": 0}
+COMFORT_ONLY = {"cost": 0, "time": 0, "comfort": 100, "directness": 0}
+
+
+def test_four_equal_cheap_options_each_outrank_a_dear_one():
+    """Cost as the only weight: four at 100 and one at 600 — the 600 must
+    not score like the 100s because the clamp range collapsed."""
+    cheap = [opt(f"c{i}", 100, 300, 3.0, 0) for i in range(4)]
+    dear = opt("dear", 600, 300, 3.0, 0)
+    scores = score_options(cheap + [dear], weights=COST_ONLY)
+    for o in cheap:
+        assert scores[o.key][0] > scores["dear"][0]
+    assert scores["dear"][1]["cost"] == 0.0
+
+
+def test_one_cheap_option_outranks_four_equal_dear_ones():
+    """The opposite shape: four at 600 and one at 100 — the 100 wins."""
+    dear = [opt(f"d{i}", 600, 300, 3.0, 0) for i in range(4)]
+    cheap = opt("cheap", 100, 300, 3.0, 0)
+    scores = score_options(dear + [cheap], weights=COST_ONLY)
+    for o in dear:
+        assert scores["cheap"][0] > scores[o.key][0]
+    assert scores["cheap"][1]["cost"] == 1.0
+
+
+def test_four_equal_fast_options_each_outrank_a_slow_one():
+    """The same shape on the time axis (lower is better)."""
+    fast = [opt(f"f{i}", 200, 300, 3.0, 0) for i in range(4)]
+    slow = opt("slow", 200, 900, 3.0, 0)
+    scores = score_options(fast + [slow], weights=TIME_ONLY)
+    for o in fast:
+        assert scores[o.key][0] > scores["slow"][0]
+
+
+def test_one_comfortable_option_outranks_four_equal_plainer_ones():
+    """The same shape on the comfort axis (higher is better) — the likeliest
+    case in practice, since one airline can dominate a result set: one
+    5-rated option beside four 3-rated ones must come out on top."""
+    plain = [opt(f"p{i}", 200, 300, 3.0, 0) for i in range(4)]
+    comfy = opt("comfy", 200, 300, 5.0, 0)
+    scores = score_options(plain + [comfy], weights=COMFORT_ONLY)
+    for o in plain:
+        assert scores["comfy"][0] > scores[o.key][0]
+    assert scores["comfy"][1]["comfort"] == 1.0
+
+
+def test_a_small_difference_among_many_equal_values_is_not_erased():
+    """Seven at 100 and one at 104: not all equal, so not all neutral — the
+    seven stay tied with one another, and each outranks the 104."""
+    values = [100.0] * 7 + [104.0]
+    assert normalize(values, 100.0, lower_is_better=True) == 1.0
+    assert normalize(values, 104.0, lower_is_better=True) == 0.0
+    seven = [opt(f"s{i}", 100, 300, 3.0, 0) for i in range(7)]
+    one = opt("one", 104, 300, 3.0, 0)
+    scores = score_options(seven + [one], weights=COST_ONLY)
+    tied = {scores[o.key][0] for o in seven}
+    assert len(tied) == 1                                   # the seven are tied with one another
+    for o in seven:
+        assert scores[o.key][0] > scores["one"][0]          # and each outranks the 104
