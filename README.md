@@ -72,7 +72,7 @@ button. `.env.example` lists every setting; none is needed.
 
 ```bash
 playwright install chromium          # once per machine: the UI suite's browser
-python -m pytest tests/ -q           # API suite — 384 tests
+python -m pytest tests/ -q           # API suite — 389 tests
 python -m pytest tests_ui/ -q        # browser suite (Playwright) — 148 tests
 ```
 
