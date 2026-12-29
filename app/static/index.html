@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=35">
+<link rel="stylesheet" href="styles.css?v=36">
 </head>
 <body>
 
@@ -45,8 +45,8 @@
       </label>
       <label class="field loc-field dest-field">
         <span class="field-label">To (airport or city)</span>
-        <input id="destination" value="Stockholm Arlanda (ARN)" autocomplete="off" spellcheck="false" placeholder="City, airport or code…">
-        <div id="destSuggest" class="loc-suggest" hidden></div>
+        <input id="destination" data-testid="destination-input" value="Stockholm Arlanda (ARN)" autocomplete="off" spellcheck="false" placeholder="City, airport or code…">
+        <div id="destSuggest" class="loc-suggest" data-testid="destination-suggestions" hidden></div>
       </label>
       <label class="field">
         <span class="field-label"><span id="dateLabelName">Departure</span><span class="label-date" id="dateEcho"></span></span>
@@ -180,6 +180,7 @@
       <p class="hidden-note fail-note" id="failNote" data-testid="fail-note" hidden></p>
       <p class="hidden-note est-note" id="estNote" data-testid="estimate-note" hidden></p>
       <p class="hidden-note quota-note" id="quotaNote" data-testid="quota-note" hidden></p>
+      <p class="hidden-note dest-note" id="destNote" data-testid="destination-note" hidden></p>
       <p class="hidden-note quota-note" id="busyNote" hidden></p>
       <p class="hidden-note" id="freshNote" hidden></p>
     </div>
@@ -202,6 +203,6 @@
   <span>scores are relative to this result set</span>
 </footer>
 
-<script src="app.js?v=35"></script>
+<script src="app.js?v=36"></script>
 </body>
 </html>

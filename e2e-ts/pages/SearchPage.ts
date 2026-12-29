@@ -10,6 +10,8 @@ export const SEARCH_URL = '**/api/search';
  */
 export class SearchPage {
   readonly locationInput: Locator;
+  readonly destinationInput: Locator;
+  readonly destinationSuggestions: Locator;
   readonly useMyLocation: Locator;
   readonly tryAmsterdam: Locator;
   readonly departureDate: Locator;
@@ -29,6 +31,10 @@ export class SearchPage {
   readonly failNote: Locator;
   readonly providerNote: Locator;
   readonly airportBoard: Locator;
+  /** The "Destination only" label on the board row of an in-range destination. */
+  readonly boardDestinationLabel: Locator;
+  /** The note shown when the destination is the only airport in range. */
+  readonly destinationNote: Locator;
 
   readonly results: Locator;
   readonly resultsHeading: Locator;
@@ -40,6 +46,8 @@ export class SearchPage {
 
   constructor(readonly page: Page) {
     this.locationInput = page.getByTestId('location-input');
+    this.destinationInput = page.getByTestId('destination-input');
+    this.destinationSuggestions = page.getByTestId('destination-suggestions');
     this.useMyLocation = page.getByRole('button', { name: 'Use my current location' });
     this.tryAmsterdam = page.getByRole('button', { name: 'Try Amsterdam' });
     this.departureDate = page.getByTestId('departure-date');
@@ -59,6 +67,8 @@ export class SearchPage {
     this.failNote = page.getByTestId('fail-note');
     this.providerNote = page.getByTestId('provider-note');
     this.airportBoard = page.getByTestId('airport-board');
+    this.boardDestinationLabel = page.getByTestId('board-destination');
+    this.destinationNote = page.getByTestId('destination-note');
 
     this.results = page.getByTestId('results');
     this.resultsHeading = page.getByRole('heading', { level: 2, name: /^Flights/ });
@@ -74,6 +84,15 @@ export class SearchPage {
   /** Whether the server marked the page as the demo before any request. */
   async servedAsDemo(): Promise<boolean> {
     return (await this.page.evaluate(() => document.documentElement.dataset['demo'])) === 'true';
+  }
+
+  /** Move the radius slider as a drag does: set the value, then an input event. */
+  async setRadius(minutes: number): Promise<void> {
+    await this.radiusSlider.evaluate((el, m) => {
+      const input = el as HTMLInputElement;
+      input.value = String(m);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }, minutes);
   }
 
   async pinDepartureDate(isoDate: string): Promise<void> {

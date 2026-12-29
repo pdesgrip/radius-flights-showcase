@@ -72,8 +72,8 @@ button. `.env.example` lists every setting; none is needed.
 
 ```bash
 playwright install chromium          # once per machine: the UI suite's browser
-python -m pytest tests/ -q           # API suite — 389 tests
-python -m pytest tests_ui/ -q        # browser suite (Playwright) — 148 tests
+python -m pytest tests/ -q           # API suite — 397 tests
+python -m pytest tests_ui/ -q        # browser suite (Playwright) — 153 tests
 ```
 
 Both suites are offline and deterministic: they force mock mode and never
