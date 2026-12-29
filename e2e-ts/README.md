@@ -34,6 +34,7 @@ and against the real server under test.
 | `geolocation-unavailable.spec.ts` | an init script removes `navigator.geolocation`; the page explains itself |
 | `api-contract.spec.ts` | the API from the outside with Playwright's `request` context, no browser |
 | `demo-guard.spec.ts` | the demo-only guarantee itself: the global-setup guard accepts the demo and refuses anything else |
+| `destination-in-range.spec.ts` | a destination inside the driving radius: marked on the board, never searched; alone in range it is said in the note and the status region |
 
 `pages/` holds the page objects (`SearchPage`, `ResultCard`), `support/` the
 fixtures (a seeded returning visitor, a pinned date) and the API wrapper.

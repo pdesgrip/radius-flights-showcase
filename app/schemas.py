@@ -244,6 +244,13 @@ class SearchResponse(BaseModel):
     # free in time — the minute is not spent, nothing went wrong: retry.
     busy_airports: list[str] = []
     drive_times_estimated: bool = False
+    # The destination's own IATA code when it lies inside the driving radius:
+    # it is listed in airports_in_radius (it IS in reach) but was never asked
+    # for flights to itself. None when the destination is out of range. On
+    # its own it says nothing about why results are empty — the page treats
+    # "the destination was the only airport in reach" as this field set AND
+    # airports_in_radius holding exactly that one airport.
+    skipped_destination: str | None = None
     provider: str
     # The party this response was built for — the UI labels cards, footer
     # and status from here, never from whatever the form shows by now.

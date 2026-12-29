@@ -153,12 +153,12 @@ def test_search_summary_line_counts_a_mock_fan_out(log_stream):
     assert len(lines) == 1
     assert lines[0].startswith("INFO radius.search: search: dest=ARN radius=120 adults=1 airports=")
     k = len(data["results"])                       # mock fares all carry a supplier link: every card is "provider"
-    assert (f"airports={n} served={n} limited=0 busy=0 failed=0 "
+    assert (f"airports={n} served={n} skipped_destination=0 limited=0 busy=0 failed=0 "
             f"results={k} hidden=0 cached=0 handoff=provider:{k} search:0 site:0 none:0 took=") in lines[0]
     assert re.search(r" took=\d+\.\ds$", lines[0]), lines[0]
 
     client.post("/api/search", json=PAYLOAD)                            # the cache answers every airport
-    assert (f"served={n} limited=0 busy=0 failed=0 results={k} hidden=0 cached={n} "
+    assert (f"served={n} skipped_destination=0 limited=0 busy=0 failed=0 results={k} hidden=0 cached={n} "
             f"handoff=provider:{k} search:0 site:0 none:0 took=") in _summary_lines(log_stream)[1]
 
     data = client.post("/api/search", json={**PAYLOAD, "filters": {"direct_only": True}}).json()
@@ -179,7 +179,7 @@ def test_search_summary_line_on_the_empty_radius_path(log_stream):
     assert r.status_code == 200 and r.json()["airports_in_radius"] == []
     lines = _summary_lines(log_stream)
     assert len(lines) == 1
-    assert ("search: dest=ARN radius=60 adults=1 airports=0 served=0 limited=0 busy=0 failed=0 "
+    assert ("search: dest=ARN radius=60 adults=1 airports=0 served=0 skipped_destination=0 limited=0 busy=0 failed=0 "
             "results=0 hidden=0 cached=0 handoff=provider:0 search:0 site:0 none:0 took=") in lines[0]
     assert "handoff_missing" not in lines[0]       # nothing is missing when nothing was returned
     out = log_stream.getvalue()
@@ -210,7 +210,7 @@ def test_search_summary_counts_failed_limited_and_busy_airports(log_stream, monk
     data = client.post("/api/search", json=PAYLOAD).json()
     n = len(data["airports_in_radius"])
     assert len(data["failed_airports"]) == n
-    assert f"airports={n} served=0 limited=0 busy=0 failed={n} results=0 hidden=0 cached=0" in _summary_lines(log_stream)[-1]
+    assert f"airports={n} served=0 skipped_destination=0 limited=0 busy=0 failed={n} results=0 hidden=0 cached=0" in _summary_lines(log_stream)[-1]
 
     # limited: one token in the window -> the nearest airport served, the rest quota-limited.
     class FakeClock:
@@ -228,7 +228,7 @@ def test_search_summary_counts_failed_limited_and_busy_airports(log_stream, monk
     monkeypatch.setattr("app.main.flight_providers", lambda: (QuotaBound(),))
     data = client.post("/api/search", json=PAYLOAD).json()
     assert len(data["rate_limited"]) == n - 1
-    assert f"airports={n} served=1 limited={n - 1} busy=0 failed=0 results=1 hidden=0 cached=0" in _summary_lines(log_stream)[-1]
+    assert f"airports={n} served=1 skipped_destination=0 limited={n - 1} busy=0 failed=0 results=1 hidden=0 cached=0" in _summary_lines(log_stream)[-1]
 
     # busy: tokens to spare, one slot held past a short deadline -> the rest busy.
     import app.cached_lookups as cl
@@ -247,7 +247,7 @@ def test_search_summary_counts_failed_limited_and_busy_airports(log_stream, monk
     monkeypatch.setattr("app.main.flight_providers", lambda: (Slow(),))
     data = client.post("/api/search", json=PAYLOAD).json()
     assert len(data["busy_airports"]) == n - 1
-    assert f"airports={n} served=1 limited=0 busy={n - 1} failed=0 results=1 hidden=0 cached=0" in _summary_lines(log_stream)[-1]
+    assert f"airports={n} served=1 skipped_destination=0 limited=0 busy={n - 1} failed=0 results=1 hidden=0 cached=0" in _summary_lines(log_stream)[-1]
 
 
 # ---------- C: privacy on the failure paths ----------
@@ -432,3 +432,56 @@ def test_summary_line_never_repeats_a_strange_airline_code_from_the_supplier(log
     assert len(data["results"]) == 5
     assert " none:5 handoff_missing=??,U2,W6 took=" in line
     assert "52.3127" not in line and "home" not in line
+
+
+# ---------- the destination is never an origin: the summary line says so ----------
+
+def test_search_summary_counts_a_skipped_destination(log_stream):
+    """From Amsterdam to AMS: airports= stays the in-radius count (AMS
+    included), served= counts the airports actually searched, and
+    skipped_destination=1 says why they differ."""
+    from app import cache as cache_mod
+    cache_mod._cache = None
+    r = client.post("/api/search", json={"lat": 52.3676, "lon": 4.9041, "radius_minutes": 120,
+                                         "destination": "AMS", "departure_date": "2026-07-01"})
+    assert r.status_code == 200
+    n = len(r.json()["airports_in_radius"])
+    assert n > 1
+    assert f"dest=AMS radius=120 adults=1 airports={n} served={n - 1} skipped_destination=1 " in _summary_lines(log_stream)[-1]
+
+
+def test_search_summary_line_on_the_destination_only_path(log_stream):
+    """The one airport in reach is the destination: still one line, with
+    nothing served and nothing searched."""
+    from app import cache as cache_mod
+    cache_mod._cache = None
+    r = client.post("/api/search", json={"lat": 52.3676, "lon": 4.9041, "radius_minutes": 30,
+                                         "destination": "AMS", "departure_date": "2026-07-01"})
+    assert r.status_code == 200
+    lines = _summary_lines(log_stream)
+    assert len(lines) == 1
+    assert ("search: dest=AMS radius=30 adults=1 airports=1 served=0 skipped_destination=1 limited=0 busy=0 failed=0 "
+            "results=0 hidden=0 cached=0 handoff=provider:0 search:0 site:0 none:0 took=") in lines[0]
+
+
+def test_search_summary_says_skipped_destination_zero_normally(log_stream):
+    from app import cache as cache_mod
+    cache_mod._cache = None
+    client.post("/api/search", json=PAYLOAD)
+    assert " skipped_destination=0 " in _summary_lines(log_stream)[-1]
+
+
+def test_search_summary_says_skipped_destination_zero_when_nothing_is_in_range(log_stream):
+    """Radius 15 from Amsterdam reaches no airport at all (AMS is 19 min):
+    the origins are empty for THAT reason, so the line says
+    skipped_destination=0 and the response field is None — not the
+    destination-only case."""
+    from app import cache as cache_mod
+    cache_mod._cache = None
+    r = client.post("/api/search", json={"lat": 52.3676, "lon": 4.9041, "radius_minutes": 15,
+                                         "destination": "AMS", "departure_date": "2026-07-01"})
+    assert r.status_code == 200
+    assert r.json()["airports_in_radius"] == [] and r.json()["skipped_destination"] is None
+    lines = _summary_lines(log_stream)
+    assert len(lines) == 1
+    assert "dest=AMS radius=15 adults=1 airports=0 served=0 skipped_destination=0 " in lines[0]

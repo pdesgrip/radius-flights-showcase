@@ -227,13 +227,19 @@ const syncDateEcho = () => {
 };
 
 /* ---------- rendering ---------- */
-function renderBoard(inRadius, outOfRadius) {
-  const row = (r, out) => `
-    <div class="board-row${out ? " out" : ""}">
+function renderBoard(inRadius, outOfRadius, skippedDestination) {
+  /* An in-range airport that is the destination stays on the board — it is
+     in reach, and its drive time still matters — but was not searched: the
+     row is marked "Destination only" beside the drive. */
+  const row = (r, out) => {
+    const isDest = !out && skippedDestination && r.airport.iata === skippedDestination;
+    return `
+    <div class="board-row${out ? " out" : ""}${isDest ? " dest" : ""}">
       <span class="board-iata">${esc(r.airport.iata)}</span>
-      <span class="board-name">${esc(r.airport.name)}</span>
+      <span class="board-name">${esc(r.airport.name)}${isDest ? ` <span class="board-destination" data-testid="board-destination">Destination only</span>` : ""}</span>
       <span class="board-drive">${fmtH(r.drive_minutes)} · ${r.drive_km} km</span>
     </div>`;
+  };
   const limit = `<div class="board-limit">range limit ${fmtReadout(+$("radius").value)}</div>`;
   $("board").innerHTML =
     inRadius.map((r) => row(r, false)).join("") +
@@ -299,7 +305,7 @@ function showFirstVisit() {
   renderedKey = null;
   $("resultsTitle").textContent = "Flights";
   $("providerNote").textContent = "data: —";
-  for (const n of ["hiddenNote", "failNote", "estNote", "quotaNote", "busyNote", "freshNote"]) { $(n).hidden = true; $(n).innerHTML = ""; }
+  for (const n of ["hiddenNote", "failNote", "estNote", "quotaNote", "busyNote", "freshNote", "destNote"]) { $(n).hidden = true; $(n).innerHTML = ""; }
   announce("");
 }
 
@@ -403,6 +409,18 @@ function whyLine(top, runner, weights) {
   return `Beats ${who}: ${drivers.join(" and ")}${drag ? ` — despite ${drag}` : ""}${suffix}.`;
 }
 
+/* The sentence for a response whose ONLY airport in reach was the
+   destination itself — built from the response, never from the form, and
+   only when airports_in_radius holds just that airport. Other airports in
+   range that returned nothing, failed, or were filtered out are the
+   ordinary empty state with its own notes, not this one. */
+function destinationOnlyNote(data) {
+  const inRange = data.airports_in_radius || [];
+  const only = inRange.length === 1 && inRange[0].airport.iata === data.skipped_destination;
+  if (data.results.length || !data.skipped_destination || !only) return "";
+  return `${data.skipped_destination} is your destination and the only airport within your driving radius. Widen the radius or choose another destination.`;
+}
+
 function renderResults(data, weights, includeBag) {
   if (data.demo === true) showDemo();   // a demo response says so itself, however the page was served
   $("resultsTitle").textContent = `Flights · ${data.results.length} option${data.results.length === 1 ? "" : "s"}`;
@@ -504,7 +522,16 @@ function renderResults(data, weights, includeBag) {
   }
 
   if (!data.results.length) {
-    $("results").innerHTML = `<div class="empty">No flights in range. Widen the radius, or relax a filter.</div>`;
+    if (destinationOnlyNote(data)) {
+      // The destination was the only airport in reach: say exactly that —
+      // under the heading, where the other notes live — not a generic empty.
+      const dest = $("destNote");
+      dest.textContent = destinationOnlyNote(data);
+      dest.hidden = false;
+      $("results").innerHTML = "";
+    } else {
+      $("results").innerHTML = `<div class="empty">No flights in range. Widen the radius, or relax a filter.</div>`;
+    }
     return;
   }
 
@@ -742,7 +769,7 @@ async function search() {
   // outlive it. Stopping the countdown alone would leave stale text visible.
   clearInterval(quotaTimer);
   quotaTimer = null;
-  for (const n of ["quotaNote", "busyNote", "freshNote", "failNote"]) { $(n).hidden = true; $(n).innerHTML = ""; }
+  for (const n of ["quotaNote", "busyNote", "freshNote", "failNote", "destNote"]) { $(n).hidden = true; $(n).innerHTML = ""; }
   clearTimeout(stillTimer);                  // the previous search no longer owns the screen
   /* Dates that contradict each other never leave the browser: a return typed
      or picked on or before the departure is refused here, in plain words,
@@ -793,12 +820,13 @@ async function search() {
     clearTimeout(stillTimer);
     stillTimer = null;
     renderCoverage(data);
-    renderBoard(data.airports_in_radius, data.airports_out_of_radius);
+    renderBoard(data.airports_in_radius, data.airports_out_of_radius, data.skipped_destination);
     renderResults(data, s.weights, s.filters.include_bag);   // the weights and bag choice THIS response was built with
     settle(key);
     const n = data.results.length;
     const forParty = (data.adults || 1) > 1 ? ` for ${adultsLabel(data.adults)}` : "";   // the response's party, not the form's
-    announce(n ? `${n} option${n === 1 ? "" : "s"}${forParty}` : `No flights in range${forParty}`);
+    announce(n ? `${n} option${n === 1 ? "" : "s"}${forParty}`
+             : destinationOnlyNote(data) || `No flights in range${forParty}`);
   } catch (e) {
     if (id !== searchSeq || e.name === "AbortError") return;   // a newer search owns the screen; the abort is its doing
     clearTimeout(stillTimer);

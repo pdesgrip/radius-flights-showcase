@@ -218,7 +218,7 @@ def _handoff_counts(results: list[ScoredFlight]) -> tuple[dict[str, int], list[s
 def _log_search_summary(req: SearchRequest, started: float, *, airports: int, served: int,
                         limited: int, busy: int, failed: int, results: int, hidden: int,
                         cached: int, handoff: dict[str, int] | None = None,
-                        handoff_missing: list[str] | None = None) -> None:
+                        handoff_missing: list[str] | None = None, skipped_destination: int = 0) -> None:
     """ONE line per search, once the response is assembled. Counts only:
     never the home coordinates, the location name, the client address or
     any header — the destination, radius and number of adults are the
@@ -229,11 +229,11 @@ def _log_search_summary(req: SearchRequest, started: float, *, airports: int, se
     h = handoff or {"provider": 0, "search": 0, "site": 0, "none": 0}
     missing = f" handoff_missing={','.join(handoff_missing)}" if handoff_missing else ""
     search_logger.info(
-        "search: dest=%s radius=%d adults=%d airports=%d served=%d limited=%d busy=%d failed=%d "
+        "search: dest=%s radius=%d adults=%d airports=%d served=%d skipped_destination=%d limited=%d busy=%d failed=%d "
         "results=%d hidden=%d cached=%d handoff=provider:%d search:%d site:%d none:%d%s took=%.1fs",
-        req.destination.upper(), req.radius_minutes, req.adults, airports, served, limited, busy,
-        failed, results, hidden, cached, h["provider"], h["search"], h["site"], h["none"], missing,
-        time.monotonic() - started,
+        req.destination.upper(), req.radius_minutes, req.adults, airports, served, skipped_destination,
+        limited, busy, failed, results, hidden, cached, h["provider"], h["search"], h["site"], h["none"],
+        missing, time.monotonic() - started,
     )
 
 
@@ -274,6 +274,29 @@ async def search(req: SearchRequest, request: Request) -> SearchResponse:
     out_of_radius = [r for r in reach if r.drive_minutes > req.radius_minutes]
     by_iata = {r.airport.iata: r for r in in_radius}
 
+    # The destination is never an origin. It stays listed — it is in reach —
+    # but is not asked for flights to itself; the response names it. With no
+    # origin left there is nothing to search — because the destination was
+    # the only airport in reach, or because no airport was in reach at all
+    # (the straight-line prefilter let some through, every drive time was
+    # too long) — so: an honest empty answer, no provider call, no token.
+    dest = req.destination.upper()
+    origins = [iata for iata in by_iata if iata.upper() != dest]
+    skipped_destination = dest if len(origins) < len(by_iata) else None
+    if not origins:
+        _log_search_summary(req, started, airports=len(by_iata), served=0, limited=0, busy=0, failed=0,
+                            results=0, hidden=0, cached=0,
+                            skipped_destination=int(skipped_destination is not None))
+        return SearchResponse(
+            airports_in_radius=in_radius, airports_out_of_radius=out_of_radius, results=[],
+            hidden_by_filters=0, failed_airports=[],
+            drive_times_estimated=drive_times_estimated,
+            skipped_destination=skipped_destination,
+            provider="+".join(p.name for p in providers),
+            adults=req.adults,
+            demo=is_demo(),
+        )
+
     # by_iata preserves drive-time order: when quota tokens are scarce the
     # nearest airports are served first, so a partial result is the useful part.
     # The fan-out runs as a task watched for the browser going away: app.js
@@ -288,7 +311,7 @@ async def search(req: SearchRequest, request: Request) -> SearchResponse:
     # cached_search_airport has then run; the inner fetch stays shielded
     # for any other caller), then the watcher, and ends cancelled.
     fan_task = asyncio.create_task(cached_search_many(
-        list(providers), origins=list(by_iata),
+        list(providers), origins=origins,
         destination=req.destination.upper(), departure_date=req.departure_date,
         return_date=req.return_date,
         include_bag=req.filters.include_bag,   # dedupe keeps the cheapest ALL-IN duplicate
@@ -302,11 +325,11 @@ async def search(req: SearchRequest, request: Request) -> SearchResponse:
             with contextlib.suppress(asyncio.CancelledError):
                 await fan_task
             logger.info("search abandoned: client disconnected (dest=%s, %d airports)",
-                        req.destination.upper(), len(by_iata))
+                        req.destination.upper(), len(origins))
             return Response(status_code=499)   # the client is gone; nobody reads this
         fan = fan_task.result()
         return _assemble(req, started, fan, in_radius, out_of_radius, by_iata,
-                         drive_times_estimated, providers)
+                         drive_times_estimated, providers, skipped_destination)
     finally:
         if _being_cancelled() and not fan_task.done():
             await _cancel_and_settle(fan_task)   # nobody will read its result; its waiter is counted out
@@ -314,7 +337,7 @@ async def search(req: SearchRequest, request: Request) -> SearchResponse:
 
 
 def _assemble(req: SearchRequest, started: float, fan, in_radius, out_of_radius, by_iata,
-              drive_times_estimated: bool, providers) -> SearchResponse:
+              drive_times_estimated: bool, providers, skipped_destination: str | None = None) -> SearchResponse:
     """Filter, price, score and rank the fan-out's flights into the response,
     then log the one summary line."""
     for iata, at in fan.fetched_at.items():
@@ -372,6 +395,7 @@ def _assemble(req: SearchRequest, started: float, fan, in_radius, out_of_radius,
         rate_limited=fan.rate_limited, rate_limit_reset_seconds=fan.reset_seconds(),   # live, as of now
         busy_airports=fan.busy,
         drive_times_estimated=drive_times_estimated,
+        skipped_destination=skipped_destination,
         provider="+".join(p.name for p in providers),
         adults=req.adults,
         demo=is_demo(),
@@ -382,6 +406,7 @@ def _assemble(req: SearchRequest, started: float, fan, in_radius, out_of_radius,
         limited=len(fan.rate_limited), busy=len(fan.busy), failed=len(fan.failed),
         results=len(results), hidden=hidden, cached=len(fan.cached),
         handoff=handoff, handoff_missing=handoff_missing,
+        skipped_destination=int(skipped_destination is not None),
     )
     return response
 

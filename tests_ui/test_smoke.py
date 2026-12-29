@@ -3021,3 +3021,148 @@ def test_a_location_that_would_not_be_accepted_back_is_not_stored(page, app_serv
     page.unroute("**/api/geocode**")
     page.reload()
     expect_first_visit_screen(page)
+
+
+# ---------- the destination is never an origin ----------
+
+DEST_ONLY_NOTE = "AMS is your destination and the only airport within your driving radius. Widen the radius or choose another destination."
+
+
+def _search_to(page, iata):
+    """A response matched on its REQUEST body, not the URL: choosing a town
+    starts a search to the current destination, and a URL-only match could
+    capture that one instead of the search this step triggers."""
+    return page.expect_response(lambda r: "/api/search" in r.url and r.request.post_data_json["destination"] == iata)
+
+
+def _from_amsterdam(page):
+    """Pick Amsterdam by hand and let ITS search (to the default ARN) settle
+    before the test moves on."""
+    page.fill("#location", "amster")
+    with page.expect_response("**/api/search"):
+        page.locator("#locSuggest button", has_text="Amsterdam").click()
+    settled(page)
+
+
+def _ams_board_row(page):
+    return page.locator(".board-row:not(.out)", has=page.locator(".board-iata", has_text="AMS"))
+
+
+def test_the_destination_in_range_is_marked_on_the_board_and_not_searched(app_page):
+    """From Amsterdam to AMS: the AMS row stays on the board with its drive
+    time and is marked "Destination only"; the other airports are searched
+    and their cards show; no card departs from AMS."""
+    _from_amsterdam(app_page)
+    with _search_to(app_page, "AMS") as got:
+        pick_destination(app_page, "AMS", "Schiphol")
+    data = got.value.json()
+    assert data["skipped_destination"] == "AMS"
+    settled(app_page)
+    row = _ams_board_row(app_page)
+    expect(row).to_have_count(1)
+    expect(row.locator(".board-drive")).to_contain_text("km")                             # the drive time stays
+    expect(row.locator(".board-destination")).to_have_text("Destination only")
+    expect(app_page.locator(".board-row:not(.out) .board-destination")).to_have_count(1)   # only that row
+    expect(app_page.locator(".result").first).to_be_visible()
+    assert app_page.locator(".result .r-route", has_text="AMS").count() == 0
+    expect(app_page.locator("#destNote")).to_be_hidden()                                 # others were searched: no note
+
+
+def test_the_destination_as_the_only_airport_in_range_is_said_in_three_places(app_page):
+    """Radius 30 from Amsterdam reaches AMS alone. The results area says so
+    with the airport named, the status region announces the same sentence
+    (not the generic empty text), and the board row is marked. The next
+    ordinary search clears all three."""
+    _from_amsterdam(app_page)
+    with _search_to(app_page, "AMS"):
+        pick_destination(app_page, "AMS", "Schiphol")
+    settled(app_page)
+    with _search_to(app_page, "AMS") as got:
+        set_radius(app_page, 30)
+    assert got.value.json()["results"] == [] and got.value.json()["skipped_destination"] == "AMS"
+    settled(app_page)
+    note = app_page.locator("#destNote")
+    expect(note).to_be_visible()
+    expect(note).to_have_text(DEST_ONLY_NOTE)
+    expect(app_page.locator("#searchStatus")).to_have_text(DEST_ONLY_NOTE)
+    expect(app_page.locator("#results .result")).to_have_count(0)
+    expect(app_page.locator("#results .empty")).to_have_count(0)                          # not the generic empty state too
+    expect(app_page.locator(".board-row:not(.out) .board-destination")).to_have_text(["Destination only"])
+
+    with _search_to(app_page, "ARN"):
+        pick_destination(app_page, "ARN", "Arlanda")                                      # an ordinary search again
+    settled(app_page)
+    expect(note).to_be_hidden()
+    expect(app_page.locator("#searchStatus")).not_to_have_text(DEST_ONLY_NOTE)
+    expect(app_page.locator(".board-destination")).to_have_count(0)
+
+
+def test_other_airports_in_range_with_every_flight_hidden_is_not_the_destination_only_case(app_page):
+    """Amsterdam to AMS at a radius that reaches RTM and EIN, with a comfort
+    filter no flight meets: the ordinary empty state and the hidden-flights
+    note, the board label on AMS — and NOT the destination-only note, which
+    would be a false claim and would hide the "relax a filter" guidance."""
+    _from_amsterdam(app_page)
+    with _search_to(app_page, "AMS"):
+        pick_destination(app_page, "AMS", "Schiphol")
+    settled(app_page)
+    with _search_to(app_page, "AMS") as got:
+        app_page.select_option("#fComfort", "3.5")
+    data = got.value.json()
+    assert data["results"] == [] and data["hidden_by_filters"] > 0 and len(data["airports_in_radius"]) > 1
+    settled(app_page)
+    expect(app_page.locator("#results .empty")).to_have_text("No flights in range. Widen the radius, or relax a filter.")
+    expect(app_page.locator("#hiddenNote")).to_be_visible()
+    expect(app_page.locator("#hiddenNote")).to_contain_text("hidden by your filters")
+    expect(_ams_board_row(app_page).locator(".board-destination")).to_have_text("Destination only")
+    expect(app_page.locator("#destNote")).to_be_hidden()
+    expect(app_page.locator("#searchStatus")).to_have_text("No flights in range")
+
+
+def test_other_airports_in_range_that_failed_is_not_the_destination_only_case(app_page):
+    """The non-filter route to zero results: the other airports failed. The
+    red failure note names them; the destination-only note stays hidden."""
+    _from_amsterdam(app_page)
+    with _search_to(app_page, "AMS"):
+        pick_destination(app_page, "AMS", "Schiphol")
+    settled(app_page)
+
+    def all_failed(route):
+        resp = route.fetch()
+        data = resp.json()
+        data["failed_airports"] = sorted(a["airport"]["iata"] for a in data["airports_in_radius"]
+                                         if a["airport"]["iata"] != "AMS")
+        data["results"] = []
+        route.fulfill(response=resp, json=data)
+
+    app_page.route("**/api/search", all_failed)
+    with _search_to(app_page, "AMS"):
+        app_page.click("#fParking")
+    settled(app_page)
+    expect(app_page.locator("#failNote")).to_be_visible()
+    expect(app_page.locator("#failNote")).to_contain_text("Couldn't search")
+    expect(app_page.locator("#results .empty")).to_be_visible()
+    expect(_ams_board_row(app_page).locator(".board-destination")).to_have_text("Destination only")
+    expect(app_page.locator("#destNote")).to_be_hidden()
+    expect(app_page.locator("#searchStatus")).not_to_have_text(DEST_ONLY_NOTE)
+
+
+def test_nothing_in_range_with_the_destination_elsewhere_is_the_ordinary_empty_state(app_page):
+    """The slider's floor is 30 minutes, which from Oldenzaal reaches no
+    airport at all (and from Amsterdam still reaches AMS, so the page cannot
+    produce "nothing in range" there). Destination AMS, radius 30, from
+    Oldenzaal: the normal no-airports state — no skipped_destination, an
+    empty board, no destination-only note and no such announcement."""
+    with _search_to(app_page, "AMS"):
+        pick_destination(app_page, "AMS", "Schiphol")
+    settled(app_page)
+    with _search_to(app_page, "AMS") as got:
+        set_radius(app_page, 30)
+    data = got.value.json()
+    assert data["airports_in_radius"] == [] and data["skipped_destination"] is None
+    settled(app_page)
+    expect(app_page.locator("#destNote")).to_be_hidden()
+    expect(app_page.locator("#searchStatus")).not_to_have_text(DEST_ONLY_NOTE)
+    expect(app_page.locator(".board-row:not(.out)")).to_have_count(0)
+    expect(app_page.locator(".board-destination")).to_have_count(0)
+    expect(app_page.locator("#results .result")).to_have_count(0)

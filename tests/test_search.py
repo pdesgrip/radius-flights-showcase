@@ -1063,3 +1063,82 @@ def test_mock_party_is_the_one_adult_fare_per_adult():
         assert default and one == default and all(f.passengers == 1 for f in one)
         assert [(f.id, f.price_eur, f.bag_fee_eur, f.passengers) for f in two] == \
                [(f.id, f.price_eur * 2, f.bag_fee_eur * 2, 2) for f in one]
+
+
+# ---------- the destination is never an origin ----------
+# From Amsterdam, with AMS as the destination, AMS is inside the radius. It
+# must still be listed — it IS in reach — but never asked for flights to
+# itself; the response says which airport was skipped, and when it was the
+# only airport in reach the answer is an honest empty one, with no provider
+# call at all.
+
+AMSTERDAM = {"lat": 52.3676, "lon": 4.9041, "departure_date": "2026-07-01"}
+
+
+class _RecordingProvider:
+    name = "recording"
+
+    def __init__(self):
+        self.calls = []
+
+    async def search_airport(self, origin, destination, departure_date, return_date=None, adults=1):
+        self.calls.append((origin, destination))
+        return [FlightOption(id=f"{origin}-{destination}", origin=origin, destination=destination,
+                             airline_code="KL", airline_name="KLM",
+                             legs=[Leg(origin=origin, destination=destination,
+                                       departure=datetime(2026, 7, 1, 7, 0), arrival=datetime(2026, 7, 1, 9, 0),
+                                       duration_minutes=120, stops=0)],
+                             price_eur=120.0, bag_included=True, bag_fee_eur=0.0, source="test")]
+
+
+def _recording(monkeypatch):
+    fp = _RecordingProvider()
+    monkeypatch.setattr("app.main.flight_providers", lambda: (fp,))
+    from app import cache as cache_mod
+    cache_mod._cache = None
+    return fp
+
+
+def test_the_destination_in_radius_is_listed_but_never_searched(monkeypatch):
+    fp = _recording(monkeypatch)
+    r = client.post("/api/search", json={**AMSTERDAM, "destination": "AMS", "radius_minutes": 120})
+    assert r.status_code == 200
+    data = r.json()
+    in_radius = [a["airport"]["iata"] for a in data["airports_in_radius"]]
+    assert "AMS" in in_radius and len(in_radius) > 1                  # listed: it is in reach
+    assert "AMS" not in [o for o, _ in fp.calls]                       # never asked AMS -> AMS
+    assert sorted(o for o, _ in fp.calls) == sorted(i for i in in_radius if i != "AMS")   # the others were
+    assert data["skipped_destination"] == "AMS"
+    assert data["results"] and all(x["from_airport"]["airport"]["iata"] != "AMS" for x in data["results"])
+    ams = next(a for a in data["airports_in_radius"] if a["airport"]["iata"] == "AMS")
+    assert ams["fetched_at"] is None                                   # nothing was fetched for it
+
+
+def test_a_lower_case_destination_is_skipped_the_same(monkeypatch):
+    fp = _recording(monkeypatch)
+    r = client.post("/api/search", json={**AMSTERDAM, "destination": "ams", "radius_minutes": 120})
+    assert r.status_code == 200
+    assert "AMS" not in [o for o, _ in fp.calls]
+    assert r.json()["skipped_destination"] == "AMS"
+
+
+def test_the_only_airport_in_radius_being_the_destination_is_an_honest_empty_answer(monkeypatch):
+    """Radius 30 from Amsterdam reaches AMS and nothing else (AMS is 19 min
+    by the estimator; 15 would reach nothing at all)."""
+    fp = _recording(monkeypatch)
+    r = client.post("/api/search", json={**AMSTERDAM, "destination": "AMS", "radius_minutes": 30})
+    assert r.status_code == 200
+    data = r.json()
+    assert [a["airport"]["iata"] for a in data["airports_in_radius"]] == ["AMS"]
+    assert data["results"] == []
+    assert data["skipped_destination"] == "AMS"
+    assert fp.calls == []                                              # no provider call, no token spent
+    assert data["failed_airports"] == [] and data["rate_limited"] == [] and data["busy_airports"] == []
+
+
+def test_a_destination_out_of_radius_leaves_the_field_unset(monkeypatch):
+    fp = _recording(monkeypatch)
+    r = client.post("/api/search", json={**AMSTERDAM, "destination": "ARN", "radius_minutes": 120})
+    assert r.status_code == 200
+    assert r.json()["skipped_destination"] is None
+    assert fp.calls                                                    # a normal fan-out
