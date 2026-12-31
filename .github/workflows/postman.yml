@@ -5,6 +5,8 @@ on:
       - 'app/**'
       - 'data/**'
       - 'postman/**'
+      - 'scripts/postman_guard_stub.js'
+      - 'scripts/check_postman_guard.sh'
       - 'Dockerfile'
       - 'requirements.txt'
       - 'constraints.txt'
@@ -36,6 +38,12 @@ jobs:
           exit 1
       - name: Run Postman collection
         run: npx --yes newman@6.2.1 run postman/Radius.postman_collection.json --timeout-request 15000
+      - name: The demo guard refuses a server that is not the demo
+        # Regression check for the collection's pre-request guard: Newman
+        # against a stub whose GET / is slow and carries no demo marker. Passes
+        # only if the run is red and the stub's log shows one probe of GET /
+        # and no request to /api/ at all (scripts/check_postman_guard.sh).
+        run: bash scripts/check_postman_guard.sh 8001
       - name: Container log
         if: always()
         run: docker logs postman-demo
