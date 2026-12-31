@@ -1,8 +1,9 @@
 # e2e-ts — the TypeScript Playwright slice
 
-A port of eight of the browser tests to `@playwright/test` with TypeScript
-(strict), the page object model, role/test-id locators and web-first
-assertions. It is an addition beside the Python suites, not a replacement:
+A `@playwright/test` suite with TypeScript (strict), the page object model,
+role/test-id locators and web-first assertions — 17 tests across 10 spec
+files: eight ported browser tests, four API-contract tests and five
+demo-guard tests. It is an addition beside the Python suites, not a replacement:
 `tests/` and `tests_ui/` are unchanged and still the larger suites.
 
 It runs **only against demo mode**. Playwright starts the app itself

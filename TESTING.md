@@ -2,9 +2,9 @@
 
 *Paul Desgrippes — December 2026*
 
-Radius Flights is a flight-comparison web app (FastAPI + vanilla JavaScript; the private app ran on Render, and this public showcase is deployed there in demo mode at [radius-flights-showcase.onrender.com](https://radius-flights-showcase.onrender.com)) that searches every airport within a driving radius of your home and ranks the options on true cost — ticket, checked bag, parking, fuel — and door-to-door time. It is about 5,900 lines of application code and 9,400 lines of tests: 397 backend tests and 153 browser tests, run locally before every change and on GitHub Actions on every pull request to main and every push to it, on Python 3.13 and 3.14, with a separate job that proves the production install boots from a clean environment.
+Radius Flights is a flight-comparison web app (FastAPI + vanilla JavaScript; the private app ran on Render, and this public showcase is deployed there in demo mode at [radius-flights-showcase.onrender.com](https://radius-flights-showcase.onrender.com)) that searches every airport within a driving radius of your home and ranks the options on true cost — ticket, checked bag, parking, fuel — and door-to-door time. It has 397 backend tests and 153 browser tests, run locally before every change and on GitHub Actions on every pull request to main and every push to it, on Python 3.13 and 3.14, with a separate job that proves the production install boots from a clean environment.
 
-The count matters less than what the tests are for. Six examples, each with the reason it exists. (The complete list, generated from the code and kept current by CI, is [TEST_INVENTORY.md](TEST_INVENTORY.md).)
+The count matters less than what the tests are for. Six examples, each with the reason it exists, and a note on three defects caught in review. (The complete list, generated from the code and kept current by CI, is [TEST_INVENTORY.md](TEST_INVENTORY.md).)
 
 ## 1. Time under test control: the supplier's rate limit
 
@@ -145,6 +145,16 @@ def test_a_body_carrying_the_key_is_refused(lib):
 *The capture scripts and the fixtures they wrote are not part of this public repository. The functions every capture went through are: `scripts/capture_lib.py` (the allowlist sanitiser, the list of what it dropped, the token refusal, the blanking of opaque ids), tested in `tests/test_capture_lib.py` on bodies written for the tests.*
 
 Opaque per-search identifiers are blanked at write time, and the test for that checks that nothing else in the fixture changed.
+
+## 7. Three defects caught in review
+
+Independent review identified three defects that now have regression coverage:
+
+- Collapsed clamp range: when Q1 equalled Q3 despite differing values, the scoring normalisation could assign an outlier the same score as the repeated values. The fix uses the raw range in that case, with five regression tests covering the affected axes and input shapes.
+- Destination searched as an origin: a search to AMS could dispatch an AMS -> AMS request. The destination now remains visible and marked on the airport board but is excluded from provider searches. The destination-only case returns an explanation without a provider call.
+- False "only airport" note: pull-request review caught an overbroad message before merge; it never shipped. Regression tests cover the two cases it would have misreported: all flights filtered out, and failures at every other airport.
+
+These cases show how review findings become concrete regression tests.
 
 ## How it runs
 

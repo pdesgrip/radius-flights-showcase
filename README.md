@@ -7,6 +7,8 @@
 this repository running in demo mode: fictional fares and estimated drive
 times, and no call to any flight supplier. Press "Try Amsterdam".
 
+[Try the demo](https://radius-flights-showcase.onrender.com) · [Read a real defect investigation](TESTING.md#3-a-real-response-as-the-acceptance-test) · [See the test inventory](TEST_INVENTORY.md)
+
 Radius is a flight-comparison web app that searches from **where you live**,
 not from an airport. You give it a location and how far you are willing to
 drive; it finds every airport inside that driving radius and puts every
@@ -91,15 +93,17 @@ Newman against the Docker image in its own workflow
 (`.github/workflows/postman.yml`). It needs no keys; see
 [postman/README.md](postman/README.md).
 
-A fourth, smaller layer is a TypeScript port of eight of the browser tests
-(`e2e-ts/`, `@playwright/test`, strict TypeScript, page objects, role and
-test-id locators) — the core journey, a filter, form validation, an error
-state via network mocking, a response patched in flight, and an API check
-with Playwright's request context. Playwright starts the app in demo mode
+A fourth, smaller layer is a TypeScript suite (`e2e-ts/`, `@playwright/test`,
+strict TypeScript, page objects, role and test-id locators): 17 tests across
+10 spec files: eight ported browser tests, four API-contract tests and five
+demo-guard tests — the core journey, a filter, form validation, an error
+state via network mocking, a response patched in flight, the API through
+Playwright's request context, and the guard that keeps the suite on the demo. Playwright starts the app in demo mode
 itself; it runs as its own job in the same workflow and uploads the HTML
 report and traces. See [e2e-ts/README.md](e2e-ts/README.md).
 
-What the tests are for — six examples, each with the reason it exists — is in
+What the tests are for — six examples, each with the reason it exists, and a
+note on three defects caught in review — is in
 **[TESTING.md](TESTING.md)**. The complete list — every test in every suite,
 grouped by area, generated from the code by `scripts/test_inventory.py` and
 checked in CI — is **[TEST_INVENTORY.md](TEST_INVENTORY.md)**.
@@ -139,9 +143,10 @@ enough to ship.
 
 Nothing licensed, private or supplier-confidential: no supplier responses
 (the test fixtures are synthetic, written for this repository), no capture
-scripts, no investigation notes, no history — a single commit made from a
-clean export. **[PROVENANCE.md](PROVENANCE.md)** lists every file and where
-it comes from.
+scripts, no investigation notes. This repository started from a clean,
+single-commit export of the private code; subsequent changes have their own
+pull-request history here. **[PROVENANCE.md](PROVENANCE.md)** lists every
+file and where it comes from.
 
 ## Licence and contact
 
